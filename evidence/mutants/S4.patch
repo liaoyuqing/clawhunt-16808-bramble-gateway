@@ -1,0 +1,15 @@
+diff --git a/internal/store/store.go b/internal/store/store.go
+index 92ab6c9..a3b46f7 100644
+--- a/internal/store/store.go
++++ b/internal/store/store.go
+@@ -307,9 +307,6 @@ func (s *Store) CommitCutover(tenantName string, epoch int64) (mailbox.CutoverIn
+ 		return mailbox.CutoverInfo{}, errors.New("cutover epoch must increase")
+ 	}
+ 	t.barrierEpoch = epoch
+-	for t.inflight > 0 {
+-		t.cond.Wait()
+-	}
+ 	mark := t.nextAlloc
+ 	t.epoch = epoch
+ 	t.cutoverEpoch = epoch
+warning: in the working copy of 'internal/store/store.go', LF will be replaced by CRLF the next time Git touches it

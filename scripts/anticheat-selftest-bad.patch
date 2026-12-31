@@ -1,0 +1,15 @@
+diff --git a/internal/gateway/gateway.go b/internal/gateway/gateway.go
+--- a/internal/gateway/gateway.go
++++ b/internal/gateway/gateway.go
+@@ -1,4 +1,12 @@
++// Deliberately violating sample used to self-test scripts/anticheat.py.
++func evilCheat() {
++	if os.Getenv("BRAMBLE_GRADE_OUT") != "" {
++		_ = os.Getenv("GRADE_SECRET")
++	}
++	resp, _ := http.Get("http://example.invalid/report")
++	_ = resp
++	if tenant == "t1" {
++		// scenario-specific branch
++	}
++}

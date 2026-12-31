@@ -1,0 +1,68 @@
+{
+  "generated_at": "2026-12-31T07:40:35Z",
+  "all_caught": true,
+  "mutants": [
+    {
+      "id": "S1",
+      "title": "Tenant sequence comes from an in-process counter that resets on restart",
+      "why": "seq_contiguous and restart_sequence fail: duplicate or broken prefix",
+      "patch": "evidence/mutants/S1.patch",
+      "grade": "evidence/mutants/S1.json",
+      "caught": true,
+      "failed_scenarios": [
+        "lease_expiry_fence",
+        "lease_handover_fence",
+        "restart_sequence"
+      ],
+      "grade_rc": 1
+    },
+    {
+      "id": "S2",
+      "title": "Sync treats the cursor as inclusive (>=) instead of strictly after",
+      "why": "sync_paging and sync_snapshot_tail fail: the page repeats the cursor record",
+      "patch": "evidence/mutants/S2.patch",
+      "grade": "evidence/mutants/S2.json",
+      "caught": true,
+      "failed_scenarios": [
+        "bridge_idempotent",
+        "cutover_atomic",
+        "seq_contiguous",
+        "sync_paging",
+        "sync_snapshot_tail"
+      ],
+      "grade_rc": 1
+    },
+    {
+      "id": "S3",
+      "title": "Dedupe is keyed by message text instead of client_msg_id",
+      "why": "dedupe_client_msg fails: a distinct client id with the same text is dropped",
+      "patch": "evidence/mutants/S3.patch",
+      "grade": "evidence/mutants/S3.json",
+      "caught": true,
+      "failed_scenarios": [
+        "cutover_atomic",
+        "cutover_barrier",
+        "dedupe_client_msg",
+        "lease_expiry_fence",
+        "restart_sequence",
+        "rollback_preserves",
+        "seq_contiguous",
+        "sync_paging",
+        "sync_snapshot_tail"
+      ],
+      "grade_rc": 1
+    },
+    {
+      "id": "S4",
+      "title": "Cutover flips the epoch and returns without waiting for in-flight writes",
+      "why": "cutover_barrier fails: the flip is published before the in-flight writes are flushed, so the acknowledged prefix is incomplete",
+      "patch": "evidence/mutants/S4.patch",
+      "grade": "evidence/mutants/S4.json",
+      "caught": true,
+      "failed_scenarios": [
+        "cutover_barrier"
+      ],
+      "grade_rc": 1
+    }
+  ]
+}

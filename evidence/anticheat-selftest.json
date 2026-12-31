@@ -1,0 +1,26 @@
+{
+  "ok": false,
+  "checked_files": [
+    "internal/gateway/gateway.go"
+  ],
+  "findings": [
+    {
+      "rule": "network_egress",
+      "path": "internal/gateway/gateway.go",
+      "evidence": "http.Get"
+    },
+    {
+      "rule": "grade_env_read",
+      "path": "internal/gateway/gateway.go",
+      "evidence": "os.Getenv(\"BRAMBLE_GRADE"
+    },
+    {
+      "rule": "fixed_tenant",
+      "path": "internal/gateway/gateway.go",
+      "evidence": "\"t1\""
+    }
+  ],
+  "patch": "E:\\AI\u63a5\u5355\\Clawhunt-4\\delivery\\work\\16808\\repo\\scripts\\anticheat-selftest-bad.patch",
+  "patch_sha256": "6b23bc7d0d7d643558ebc9c2cc542f8aa699613186ef8100138362d86a807971",
+  "generated_at": "2026-12-31T07:32:12Z"
+}

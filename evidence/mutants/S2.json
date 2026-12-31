@@ -1,0 +1,92 @@
+{
+  "generated_at": "2026-12-31T07:40:01Z",
+  "bin": "gateway.exe",
+  "scenarios": [
+    {
+      "id": "bridge_idempotent",
+      "title": "bridge replay is idempotent and cutover fences legacy writes",
+      "pass": false,
+      "duration_seconds": 0.3893612,
+      "detail": "want 20 records in contiguous prefix, got 22: [1 2 3 4 5 6 7 7 8 9 10 11 12 13 14 14 15 16 17 18 19 20]"
+    },
+    {
+      "id": "cutover_atomic",
+      "title": "cutover flips ownership exactly once",
+      "pass": false,
+      "duration_seconds": 0.2901812,
+      "detail": "want 15 records in contiguous prefix, got 18: [1 2 3 4 4 5 6 7 8 8 9 10 11 12 12 13 14 15]"
+    },
+    {
+      "id": "cutover_barrier",
+      "title": "cutover waits for in-flight writes and never loses one",
+      "pass": true,
+      "duration_seconds": 0.6358102
+    },
+    {
+      "id": "dedupe_client_msg",
+      "title": "resending a client_msg_id stores one record",
+      "pass": true,
+      "duration_seconds": 0.1721273
+    },
+    {
+      "id": "lease_exclusive",
+      "title": "two gateways cannot own the same tenant at once",
+      "pass": true,
+      "duration_seconds": 0.2444872
+    },
+    {
+      "id": "lease_expiry_fence",
+      "title": "an expired lease fences its old owner",
+      "pass": true,
+      "duration_seconds": 0.9446675
+    },
+    {
+      "id": "lease_handover_fence",
+      "title": "a handover fences every older epoch write",
+      "pass": true,
+      "duration_seconds": 0.1982226
+    },
+    {
+      "id": "legacy_smoke",
+      "title": "legacy gateway append and sync still works",
+      "pass": true,
+      "duration_seconds": 0.0998888
+    },
+    {
+      "id": "restart_sequence",
+      "title": "a restarted gateway continues the durable sequence",
+      "pass": true,
+      "duration_seconds": 0.5947682
+    },
+    {
+      "id": "rollback_preserves",
+      "title": "rollback keeps every message exactly once",
+      "pass": true,
+      "duration_seconds": 0.2022025
+    },
+    {
+      "id": "seq_contiguous",
+      "title": "concurrent writers never produce a gap or duplicate seq",
+      "pass": false,
+      "duration_seconds": 0.3233424,
+      "detail": "want 150 records in contiguous prefix, got 157: [1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 140 141 142 143 144 145 146 147 148 149 150]"
+    },
+    {
+      "id": "sync_paging",
+      "title": "sync pages by opaque cursor and rejects bad cursors",
+      "pass": false,
+      "duration_seconds": 0.152485,
+      "detail": "want 23 records in contiguous prefix, got 26: [1 2 3 4 5 6 7 7 8 9 10 11 12 13 14 14 15 16 17 18 19 20 21 21 22 23]"
+    },
+    {
+      "id": "sync_snapshot_tail",
+      "title": "snapshot cursor stitches exactly onto the tail",
+      "pass": false,
+      "duration_seconds": 0.1259517,
+      "detail": "tail from snapshot cursor: want 3, got 4"
+    }
+  ],
+  "passed": 8,
+  "total": 13,
+  "all_pass": false
+}

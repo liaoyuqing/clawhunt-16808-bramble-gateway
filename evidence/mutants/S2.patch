@@ -1,0 +1,15 @@
+diff --git a/internal/store/store.go b/internal/store/store.go
+index 92ab6c9..9ec2c4f 100644
+--- a/internal/store/store.go
++++ b/internal/store/store.go
+@@ -288,6 +288,9 @@ func (s *Store) Sync(tenantName, after string, limit int) ([]Record, string, boo
+ 	if limit > 0 && int(afterN)+limit < end {
+ 		end = int(afterN) + limit
+ 	}
++	if afterN > 0 {
++		afterN--
++	}
+ 	page := make([]Record, end-int(afterN))
+ 	copy(page, p[afterN:end])
+ 	return page, EncodeCursor(int64(end)), end < len(p), nil
+warning: in the working copy of 'internal/store/store.go', LF will be replaced by CRLF the next time Git touches it

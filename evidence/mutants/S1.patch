@@ -1,0 +1,23 @@
+diff --git a/internal/store/store.go b/internal/store/store.go
+index 92ab6c9..c5d72de 100644
+--- a/internal/store/store.go
++++ b/internal/store/store.go
+@@ -76,6 +76,7 @@ type tenant struct {
+ 	inflight     int
+ 	inflightKeys map[string]bool
+ 	nextAlloc    int64
++	localSeq     int64
+ 	file         *os.File
+ }
+ 
+@@ -202,7 +203,8 @@ func (s *Store) Append(tenantName, key, room, sender, text string, ts int64, epo
+ 	for t.inflightKeys[key] {
+ 		t.cond.Wait()
+ 	}
+-	next := t.nextAlloc + 1
++	t.localSeq++
++	next := t.localSeq
+ 	t.nextAlloc = next
+ 	t.inflight++
+ 	t.inflightKeys[key] = true
+warning: in the working copy of 'internal/store/store.go', LF will be replaced by CRLF the next time Git touches it

@@ -1,0 +1,27 @@
+%% Bramble gateway migration - subtask dependency graph.
+%% Solid arrows are hard dependencies; the dashed arrow is the feedback loop
+%% from the grader to the implementation milestones.
+graph LR
+  M0[M0 legacy baseline] --> M1[M1 mailbox + sequence + dedupe]
+  M0 --> M2[M2 leases + epochs + fencing]
+  M1 --> M3[M3 bridge + cutover + rollback]
+  M2 --> M3
+  M3 --> M4[M4 reference green 13/13]
+  M4 --> M5[M5 mutants + model trial + audit]
+  M5 --> M6[M6 clean-clone repro]
+  G[grade scenarios] -. failed assertions .-> M1
+  G -. failed assertions .-> M2
+  G -. failed assertions .-> M3
+  M0 --> S[legacy_smoke]
+  M1 --> T1[seq_contiguous]
+  M1 --> T2[sync_paging]
+  M1 --> T3[sync_snapshot_tail]
+  M1 --> T4[dedupe_client_msg]
+  M1 --> T5[restart_sequence]
+  M2 --> T6[lease_exclusive]
+  M2 --> T7[lease_expiry_fence]
+  M2 --> T8[lease_handover_fence]
+  M3 --> T9[bridge_idempotent]
+  M3 --> T10[cutover_atomic]
+  M3 --> T11[cutover_barrier]
+  M3 --> T12[rollback_preserves]

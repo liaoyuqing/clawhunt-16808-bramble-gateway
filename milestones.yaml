@@ -1,0 +1,55 @@
+# Bramble gateway migration - milestone breakdown.
+# Every milestone has an executable checkpoint (make target) and a recorded artifact.
+version: 1
+task: bramble-gateway-migration
+estimated_effort: 12-18h for an experienced Go engineer; the reference implementation is 5 files, ~950 lines
+milestones:
+  - id: M0
+    title: Legacy baseline recorded
+    needs: []
+    check: make test-old
+    artifact: evidence/baseline/starter.json
+    exit_criteria: legacy_smoke PASS; migration scenarios fail with not_implemented
+  - id: M1
+    title: Durable mailbox with contiguous sequence and idempotent append
+    needs: [M0]
+    check: make check-mailbox ARM=candidate PATCH=<patch>
+    artifact: evidence/grade/candidate.json
+    exit_criteria: seq_contiguous, dedupe_client_msg, restart_sequence, sync_paging, sync_snapshot_tail PASS
+  - id: M2
+    title: Leases, epochs and fencing across gateway instances
+    needs: [M0]
+    check: make check-fence ARM=candidate PATCH=<patch>
+    artifact: evidence/grade/candidate.json
+    exit_criteria: lease_exclusive, lease_expiry_fence, lease_handover_fence PASS
+  - id: M3
+    title: Legacy bridge, zero-loss cutover and rollback
+    needs: [M1, M2]
+    check: make check-cutover ARM=candidate PATCH=<patch>
+    artifact: evidence/grade/candidate.json
+    exit_criteria: bridge_idempotent, cutover_atomic, cutover_barrier, rollback_preserves PASS
+  - id: M4
+    title: Reference solution green on the full suite
+    needs: [M3]
+    check: make grade ARM=reference
+    artifact: evidence/grade/reference.json
+    exit_criteria: 13/13 PASS, all_pass=true, exit code 0
+  - id: M5
+    title: Mutants, model trial, audit and release evidence
+    needs: [M4]
+    check: make mutants
+    artifact: evidence/mutants/summary.json
+    exit_criteria: S1-S4 all caught; evidence/model-run/ and evidence/anticheat.json present
+  - id: M6
+    title: Clean repro from a fresh clone
+    needs: [M5]
+    check: make grade ARM=reference && make baseline
+    artifact: evidence/grade/reference.json
+    exit_criteria: clone-only run reproduces 13/13 reference and 1/13 starter
+checkpoints:
+  - command: make grade ARM=starter
+    expect: exit 1, 1/13 (legacy_smoke only)
+  - command: make grade ARM=reference
+    expect: exit 0, 13/13 all_pass=true
+  - command: make mutants
+    expect: exit 0, S1-S4 all caught

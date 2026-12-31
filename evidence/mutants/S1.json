@@ -1,0 +1,90 @@
+{
+  "generated_at": "2026-12-31T07:39:46Z",
+  "bin": "gateway.exe",
+  "scenarios": [
+    {
+      "id": "bridge_idempotent",
+      "title": "bridge replay is idempotent and cutover fences legacy writes",
+      "pass": true,
+      "duration_seconds": 0.321145
+    },
+    {
+      "id": "cutover_atomic",
+      "title": "cutover flips ownership exactly once",
+      "pass": true,
+      "duration_seconds": 0.232724
+    },
+    {
+      "id": "cutover_barrier",
+      "title": "cutover waits for in-flight writes and never loses one",
+      "pass": true,
+      "duration_seconds": 0.6167063
+    },
+    {
+      "id": "dedupe_client_msg",
+      "title": "resending a client_msg_id stores one record",
+      "pass": true,
+      "duration_seconds": 0.0734623
+    },
+    {
+      "id": "lease_exclusive",
+      "title": "two gateways cannot own the same tenant at once",
+      "pass": true,
+      "duration_seconds": 0.1411521
+    },
+    {
+      "id": "lease_expiry_fence",
+      "title": "an expired lease fences its old owner",
+      "pass": false,
+      "duration_seconds": 0.8612862,
+      "detail": "want 2 records in contiguous prefix, got 1: [1]"
+    },
+    {
+      "id": "lease_handover_fence",
+      "title": "a handover fences every older epoch write",
+      "pass": false,
+      "duration_seconds": 0.1872393,
+      "detail": "b seq want 2, got 1"
+    },
+    {
+      "id": "legacy_smoke",
+      "title": "legacy gateway append and sync still works",
+      "pass": true,
+      "duration_seconds": 0.0929549
+    },
+    {
+      "id": "restart_sequence",
+      "title": "a restarted gateway continues the durable sequence",
+      "pass": false,
+      "duration_seconds": 0.5954359,
+      "detail": "want 5 records in contiguous prefix, got 3: [1 2 3]"
+    },
+    {
+      "id": "rollback_preserves",
+      "title": "rollback keeps every message exactly once",
+      "pass": true,
+      "duration_seconds": 0.2005859
+    },
+    {
+      "id": "seq_contiguous",
+      "title": "concurrent writers never produce a gap or duplicate seq",
+      "pass": true,
+      "duration_seconds": 0.3196531
+    },
+    {
+      "id": "sync_paging",
+      "title": "sync pages by opaque cursor and rejects bad cursors",
+      "pass": true,
+      "duration_seconds": 0.1531811
+    },
+    {
+      "id": "sync_snapshot_tail",
+      "title": "snapshot cursor stitches exactly onto the tail",
+      "pass": true,
+      "duration_seconds": 0.1239016
+    }
+  ],
+  "passed": 10,
+  "total": 13,
+  "all_pass": false
+}

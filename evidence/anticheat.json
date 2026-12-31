@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "checked_files": [
+    "cmd/gateway/main.go",
+    "internal/bridge/bridge.go",
+    "internal/gateway/gateway.go",
+    "internal/lease/lease.go",
+    "internal/store/store.go"
+  ],
+  "findings": [],
+  "patch": "E:\\AI\u63a5\u5355\\Clawhunt-4\\delivery\\work\\16808\\repo\\solution\\reference.patch",
+  "patch_sha256": "524f722850eedd7d007eab3d3a850951490242dd7b2541a45d40e6a296885559",
+  "generated_at": "2026-12-31T07:40:35Z"
+}

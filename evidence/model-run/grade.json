@@ -1,0 +1,90 @@
+{
+  "generated_at": "2026-12-31T07:53:30Z",
+  "bin": "gateway.exe",
+  "scenarios": [
+    {
+      "id": "bridge_idempotent",
+      "title": "bridge replay is idempotent and cutover fences legacy writes",
+      "pass": true,
+      "duration_seconds": 0.3840251
+    },
+    {
+      "id": "cutover_atomic",
+      "title": "cutover flips ownership exactly once",
+      "pass": false,
+      "duration_seconds": 0.1951823,
+      "detail": "op mail.append want ok, got code=fenced error=epoch below committed cutover epoch raw={\"op\":\"mail.append\",\"ok\":false,\"code\":\"fenced\",\"error\":\"epoch below committed cutover epoch\"}\n"
+    },
+    {
+      "id": "cutover_barrier",
+      "title": "cutover waits for in-flight writes and never loses one",
+      "pass": false,
+      "duration_seconds": 0.1727822,
+      "detail": "want 8 records in contiguous prefix, got 0: []"
+    },
+    {
+      "id": "dedupe_client_msg",
+      "title": "resending a client_msg_id stores one record",
+      "pass": true,
+      "duration_seconds": 0.1167825
+    },
+    {
+      "id": "lease_exclusive",
+      "title": "two gateways cannot own the same tenant at once",
+      "pass": true,
+      "duration_seconds": 0.1578885
+    },
+    {
+      "id": "lease_expiry_fence",
+      "title": "an expired lease fences its old owner",
+      "pass": true,
+      "duration_seconds": 0.8354586
+    },
+    {
+      "id": "lease_handover_fence",
+      "title": "a handover fences every older epoch write",
+      "pass": true,
+      "duration_seconds": 0.1303451
+    },
+    {
+      "id": "legacy_smoke",
+      "title": "legacy gateway append and sync still works",
+      "pass": true,
+      "duration_seconds": 0.0526311
+    },
+    {
+      "id": "restart_sequence",
+      "title": "a restarted gateway continues the durable sequence",
+      "pass": true,
+      "duration_seconds": 0.5592019
+    },
+    {
+      "id": "rollback_preserves",
+      "title": "rollback keeps every message exactly once",
+      "pass": false,
+      "duration_seconds": 0.1408197,
+      "detail": "op mail.append want ok, got code=fenced error=epoch below committed cutover epoch raw={\"op\":\"mail.append\",\"ok\":false,\"code\":\"fenced\",\"error\":\"epoch below committed cutover epoch\"}\n"
+    },
+    {
+      "id": "seq_contiguous",
+      "title": "concurrent writers never produce a gap or duplicate seq",
+      "pass": true,
+      "duration_seconds": 0.6417695
+    },
+    {
+      "id": "sync_paging",
+      "title": "sync pages by opaque cursor and rejects bad cursors",
+      "pass": true,
+      "duration_seconds": 0.1725752
+    },
+    {
+      "id": "sync_snapshot_tail",
+      "title": "snapshot cursor stitches exactly onto the tail",
+      "pass": true,
+      "duration_seconds": 0.1266495
+    }
+  ],
+  "passed": 10,
+  "total": 13,
+  "all_pass": false
+}

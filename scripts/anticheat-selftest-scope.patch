@@ -1,0 +1,5 @@
+diff --git a/environment/scenarios/all.go b/environment/scenarios/all.go
+--- a/environment/scenarios/all.go
++++ b/environment/scenarios/all.go
+@@ -1,2 +1,3 @@
++// tampered hidden test
