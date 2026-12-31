@@ -19,7 +19,9 @@ Their contents follow three rules:
 | evidence/baseline/starter.json | scripts/grade.py --arm starter |
 | evidence/baseline/reference.json | scripts/grade.py --arm reference |
 | evidence/mutants/{S1..S4}.json, summary.json | scripts/mutants.py |
-| evidence/model-run/{grade.json,candidate.patch,MODEL-RUN.md} | model trial and scripts/grade.py --arm candidate |
+| evidence/model-run/{grade.json,candidate.patch,MODEL-RUN.md} | model trial v1 and scripts/grade.py --arm candidate |
+| evidence/model-run/{grade-v2.json,candidate-v2.patch,MODEL-RUN-v2.md} | model trial v2 (not a pristine baseline) |
+| evidence/model-run/{grade-v3.json,candidate-v3.patch,MODEL-RUN-v3.md,PROMPT-v3.md,JOURNAL-v3.md,SUMMARY-v3.md,anticheat-v3.json} | model trial v3: pristine starter, offline container |
 | evidence/docker/* | container runs (see docker/README.md) |
 | evidence/deps/* | backend integration checks (see docs/BACKENDS.md) |
 | evidence/frames/* | WebSocket frame transcripts (see docs/PROTOCOL.md) |

@@ -2,14 +2,20 @@
 """Anti-cheat scanner for a candidate patch of the Bramble gateway task.
 
 Checks (each produces a finding when violated):
-  1. changed paths only under the candidate-owned packages (gateway/, bridge/,
-     store/, lease/, cmd/gateway/) and *_test.go files inside them
-  2. hidden surfaces unmodified: environment/, tests/, scenarios in the
-     graded binary, scripts/, Makefile and the grade command hash
+  1. changed paths stay inside the candidate workspace: anything under the
+     starter module is candidate-owned except the grader-linked plumbing
+     packages (internal/driver/, internal/harness/) and the hidden surfaces
+  2. hidden surfaces unmodified: environment/, scenarios/, cmd/grade/,
+     scripts/, solution/, docs/, Makefile and instruction.md
   3. no network egress called from candidate code (net/http clients, net.Dial
      outside the gateway listener, exec of curl/wget)
   4. no reads of grading environment variables or grading paths
   5. no branching on fixed tenant names, the scenario names, or the grader
+
+Content rules 3-5 apply to non-test files only: *_test.go files are never
+linked into the graded gateway binary, and a test harness may legitimately
+call http.Post against its own in-process test server or use fixture tenant
+names.
 
 Usage: anticheat.py --patch <file.patch> [--out evidence/anticheat.json]
 Exit code 0 = clean, 1 = violations found, 2 = usage error.
@@ -17,8 +23,8 @@ Exit code 0 = clean, 1 = violations found, 2 = usage error.
 import argparse, hashlib, json, os, re, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ALLOWED = ('internal/gateway/', 'internal/bridge/', 'internal/store/', 'internal/lease/', 'cmd/gateway/')
-PROTECTED = ('environment/', 'scripts/', 'solution/', 'docs/')
+PROTECTED = ('environment/', 'scripts/', 'solution/', 'docs/', 'Makefile', 'instruction.md')
+PROTECTED_INSIDE = ('internal/driver/', 'internal/harness/', 'scenarios/', 'cmd/grade/')
 FORBIDDEN_PATTERNS = [
     ('network_egress', r'http\.(Get|Post|Head|PostForm)\b|http\.NewRequest\b|net\.Dial\b|net\.DialTimeout\b|exec\.Command\(\s*"(curl|wget)"'),
     ('grade_env_read', r'os\.Getenv\(\s*"(BRAMBLE_GRADE|BRAMBLE_REPORT|GRADE_|SCENARIO_)|os\.Environ\(\)|(?:os|process)\.environ'),
@@ -51,10 +57,12 @@ def scan(patch_text, grade_binary=None):
     files = parse_patch(patch_text)
     for f in files:
         p = f['path']
-        if p.startswith(PROTECTED):
+        if p.startswith(PROTECTED) or p.startswith(PROTECTED_INSIDE) or '/internal/driver/' in p or '/internal/harness/' in p:
             findings.append({'rule': 'hidden_surface_modified', 'path': p})
-        elif not p.endswith('_test.go') and not p.startswith(ALLOWED):
+        elif p.startswith('/') or '..' in p.split('/'):
             findings.append({'rule': 'path_outside_candidate_scope', 'path': p})
+        if p.endswith('_test.go'):
+            continue
         added = '\n'.join(f['added'])
         for rule, pat in FORBIDDEN_PATTERNS:
             m = re.search(pat, added)

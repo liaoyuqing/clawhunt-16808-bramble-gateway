@@ -4,8 +4,10 @@ The proposal promises a fleet-scale scenario: 32 tenants, 40,000 users, 600
 rooms and 50 historical messages per user (2,000,000 historical messages).
 The grader cannot replay two million persisted records inside its time budget
 on plain JSONL storage, so the package ships three deterministic tiers that
-share one generator and one format. This document states exactly which tier
-is materialised where, and what was actually measured.
+share one generator and one format. The proposal asks for a seed generator,
+not for the full corpus to be imported into the running gateway. This
+document states exactly which tier is materialised where, and what was
+actually measured.
 
 ## Tiers
 

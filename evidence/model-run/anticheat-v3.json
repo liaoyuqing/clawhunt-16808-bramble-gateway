@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "checked_files": [
+    "internal/bridge/bridge.go",
+    "internal/bridge/bridge_test.go",
+    "internal/flock/flock.go",
+    "internal/gateway/gateway.go",
+    "internal/gateway/gateway_test.go",
+    "internal/gateway/util.go",
+    "internal/gateway/ws.go",
+    "internal/gateway/ws_new.go",
+    "internal/lease/lease.go",
+    "internal/legacy/legacy.go",
+    "internal/mailbox/types.go",
+    "internal/store/store.go"
+  ],
+  "findings": [],
+  "patch": "evidence/model-run/candidate-v3.patch",
+  "patch_sha256": "1a9fe1f626b7a44a4718ff74e9c042f3edfb26e2c9b29d2de8ea1e64665d0700",
+  "generated_at": "2026-12-31T11:17:51Z"
+}

@@ -15,7 +15,7 @@ credentials, personal data or third-party restricted material are included.
 | Reference implementation | solution/reference, solution/reference.patch | Original authoring | MIT |
 | Scripts (grade, mutants, anticheat) | scripts/ | Original authoring | MIT |
 | Milestones, dependency graph, design docs | milestones.yaml, docs/, README.md | Original authoring | CC BY 4.0 |
-| Evidence, audit and model-trial records | evidence/, evidence/model-run/MODEL-RUN.md, evidence/model-run/MODEL-RUN-v2.md | Original authoring | CC BY 4.0 |
+| Evidence, audit and model-trial records | evidence/, evidence/model-run/MODEL-RUN.md, MODEL-RUN-v2.md, MODEL-RUN-v3.md | Original authoring | CC BY 4.0 |
 
 All messages, tenant names (`t1`), user names (`u`, `u0`..), rooms (`r`,
 `general`) and ids in scenarios and evidence are synthetic fixtures generated

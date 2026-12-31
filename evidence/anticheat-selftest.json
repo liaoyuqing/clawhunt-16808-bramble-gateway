@@ -22,5 +22,5 @@
   ],
   "patch": "scripts/anticheat-selftest-bad.patch",
   "patch_sha256": "6b23bc7d0d7d643558ebc9c2cc542f8aa699613186ef8100138362d86a807971",
-  "generated_at": "2026-12-31T09:44:09Z"
+  "generated_at": "2026-12-31T11:17:50Z"
 }

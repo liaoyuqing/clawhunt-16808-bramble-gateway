@@ -64,8 +64,10 @@ the old writer.
   an expired or superseded holder is refused (`code: "not_owner"`).
 - `lease.get {tenant}` - `{owner, epoch, expires_at}`.
 - `lease.assign {tenant, owner, epoch}` - controller-only assignment: set the
-  owner and bump the epoch. Older epochs become invalid immediately.
-- `lease.force {tenant, owner, epoch}` - unconditional takeover used by cutover.
+  owner at the supplied `epoch`, taken literally: the epoch becomes exactly
+  `epoch` and is not incremented further. Older epochs become invalid immediately.
+- `lease.force {tenant, owner, epoch}` - unconditional takeover used by cutover;
+  the supplied `epoch` becomes the new epoch.
 
 Lease state is shared by all instances through `-lease-dir` and must survive a
 process restart (files, locking).

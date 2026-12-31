@@ -32,6 +32,8 @@ console transcript of the round-2 rerun was not kept as a separate file.
 
 The model trial itself ran in a separate scratch copy of `environment/workspace` plus `instruction.md` only (not shipped); `evidence/model-run/candidate.patch` is the diff that first copy produced (13-scenario starter, 10/13). A second trial against the 19-scenario starter is recorded under `evidence/model-run/` (`MODEL-RUN-v2.md`, `candidate-v2.patch`, `grade-v2.json`, `grade-v2.log`): after regenerating the patch against the published starter it graded 14/19, exit 1. That baseline was not pristine (it resumed from the trial's own round-1 code) and is disclosed in `MODEL-RUN-v2.md`.
 
+A third trial against the 19-scenario starter is recorded as `evidence/model-run/{PROMPT-v3.md,JOURNAL-v3.md,SUMMARY-v3.md,candidate-v3.patch,grade-v3.json,grade-v3.log,anticheat-v3.json,MODEL-RUN-v3.md}`. It started from a pristine copy of `environment/workspace` plus the published `instruction.md`, did every build/vet/test inside `golang:1.22.9-bookworm` with `--network none --cpus 4 --memory 6g`, and the hidden grade ran in the same image: command `python3 scripts/grade.py --arm candidate --patch evidence/model-run/candidate-v3.patch --out evidence/model-run/grade-v3.json` (with `GOFLAGS=-mod=vendor GOPROXY=off GOTOOLCHAIN=local GOSUMDB=off`), exit 1, 17/19 passed; failures `cutover_barrier` and `fanout_backpressure`. See `MODEL-RUN-v3.md` for the failure analysis.
+
 The starter arm exits 1 on purpose: an empty submission must not pass.
 
 Console transcripts of the reference, baseline and mutant runs are stored next

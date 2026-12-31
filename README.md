@@ -88,10 +88,12 @@ gateway itself produces.
 - scale: 32 tenants / 40,000 users / 600 rooms / 2,000,000 records generated
   and hashed; scale guarantees pass on reference and fail on starter
 - performance: measured append/sync throughput and latencies in evidence/perf/
-- model trial: two bounded trials recorded under evidence/model-run/:
+- model trial: three bounded trials recorded under evidence/model-run/:
   the first (13-scenario starter) passed 10/13; the second (19-scenario
-  starter, resumed from the same model's round-1 code) passed 14/19. Both
-  are real grade runs with the candidate patch and the failure detail
+  starter, resumed from the same model's round-1 code) passed 14/19;
+  the third (19-scenario starter, pristine copy, offline container)
+  passed 17/19. All three are real grade runs of the candidate patch with
+  the per-scenario failure detail
 - audit: scripts/anticheat.py clean on the reference patch, and it reports
   violations on two deliberately cheating sample patches
 

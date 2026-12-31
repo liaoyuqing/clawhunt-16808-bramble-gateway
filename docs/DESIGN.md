@@ -34,8 +34,7 @@ exercise concurrency.
 `-lease-dir/leases.json` guarded by a lock file holds one entry per tenant:
 `{owner, epoch, expires_at}`. `Acquire` takes a free or expired entry at
 `epoch+1`; `Renew`/`Check` require the current owner and a live lease;
-`Assign` bumps the epoch to a named owner; `ForceAcquire` takes the entry at
-a given epoch. A restarted process reads the table, so fencing survives
+`Assign`/`ForceAcquire` set the entry to a named owner at the supplied epoch. A restarted process reads the table, so fencing survives
 restart.
 
 ## Gateway ops
