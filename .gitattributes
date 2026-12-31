@@ -1,0 +1,5 @@
+# Keep LF in the working tree on every platform so solution/reference.patch
+# (generated with LF context) applies after a fresh clone on Windows too.
+* text=auto eol=lf
+*.patch -text
+*.png binary
