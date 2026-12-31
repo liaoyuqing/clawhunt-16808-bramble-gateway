@@ -74,7 +74,8 @@ def main():
             print(out)
         if rc != 0:
             return 2
-        out_path = a.out or os.path.join(ROOT, "evidence", "grade", a.arm + ".json")
+        out_path = os.path.abspath(a.out) if a.out else os.path.join(ROOT, "evidence", "grade", a.arm + ".json")
+        env["BRAMBLE_REPORT"] = out_path
         os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
         cmd = [gr_exe, "-bin", gw_exe, "-out", out_path]
         if a.only:
