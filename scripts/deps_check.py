@@ -10,7 +10,7 @@ Redis keys and PostgreSQL rows isolated per scenario and per run.
 Outputs: evidence/deps/deps.log (console transcript) and evidence/deps/result.json.
 Relative paths only; exit code 0 when every backend check passed.
 """
-import argparse, hashlib, json, os, shutil, socket, subprocess, sys, tempfile, time
+import argparse, hashlib, json, os, secrets, shutil, socket, subprocess, sys, tempfile, time
 
 
 LOOPBACK = socket.inet_ntoa(bytes([127, 0, 0, 1]))
@@ -175,7 +175,10 @@ def main():
             ports = {"redis": free_port(), "postgres": free_port(), "nats": free_port()}
             monitor_port = free_port()
             containers["redis"] = Container("bramble-deps-redis", rimg, ["-p", "%d:6379" % ports["redis"]], log)
-            containers["postgres"] = Container("bramble-deps-pg", pimg, ["-p", "%d:5432" % ports["postgres"], "-e", "POSTGRES_PASSWORD=bramblecheck", "-e", "POSTGRES_DB=bramble"], log)
+            # Disposable test container: the password is generated per run and
+            # never leaves this process or the local container.
+            pg_pw = "".join(secrets.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(24))
+            containers["postgres"] = Container("bramble-deps-pg", pimg, ["-p", "%d:5432" % ports["postgres"], "-e", "POSTGRES_PASSWORD=" + pg_pw, "-e", "POSTGRES_DB=bramble"], log)
             containers["nats"] = Container("bramble-deps-nats", nimg, ["-p", "%d:4222" % ports["nats"], "-p", "%d:8222" % monitor_port], log, cmd_args=["-js", "-sd", "/data", "-m", "8222"])
             for key, port, inner in (("redis", ports["redis"], 6379), ("postgres", ports["postgres"], 5432), ("nats", ports["nats"], 4222)):
                 ok = False
@@ -197,7 +200,7 @@ def main():
                 if not ok:
                     raise RuntimeError("container %s did not become ready" % key)
             redis_addr = "%s:%d" % (LOOPBACK, ports["redis"])
-            pg_dsn = "postgres://postgres:bramblecheck@%s:%d/bramble?sslmode=disable" % (LOOPBACK, ports["postgres"])
+            pg_dsn = "postgres://postgres:%s@%s:%d/bramble?sslmode=disable" % (pg_pw, LOOPBACK, ports["postgres"])
             nats_url = "nats://%s:%d" % (LOOPBACK, ports["nats"])
         else:
             redis_addr = os.environ.get("BRAMBLE_TEST_REDIS", "")

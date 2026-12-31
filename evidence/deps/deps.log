@@ -3,40 +3,40 @@ BUILD grade -mod=vendor rc=0
 IMAGE redis present (redis:7.2.4)
 IMAGE postgres present (postgres:16.3)
 IMAGE nats present (nats:2.10.14-alpine)
-CONTAINER bramble-deps-redis image=redis:7.2.4 id=2c7d4505412d
-CONTAINER bramble-deps-pg image=postgres:16.3 id=3ee564017349
-CONTAINER bramble-deps-nats image=nats:2.10.14-alpine id=cc0f613b3c42
-READY redis=True port=65304
-READY postgres=True port=65305
-READY nats=True port=65306
+CONTAINER bramble-deps-redis image=redis:7.2.4 id=a0d9d911e9d2
+CONTAINER bramble-deps-pg image=postgres:16.3 id=24108883f2c9
+CONTAINER bramble-deps-nats image=nats:2.10.14-alpine id=9d66f2d137e4
+READY redis=True port=55688
+READY postgres=True port=55689
+READY nats=True port=55690
 GRADE redis-lease rc=0
-PASS  bridge_idempotent      bridge replay is idempotent and cutover fences legacy writes   0.58s
-PASS  cutover_atomic         cutover flips ownership exactly once                       0.48s
-PASS  lease_exclusive        two gateways cannot own the same tenant at once            0.35s
+PASS  bridge_idempotent      bridge replay is idempotent and cutover fences legacy writes   0.43s
+PASS  cutover_atomic         cutover flips ownership exactly once                       0.27s
+PASS  lease_exclusive        two gateways cannot own the same tenant at once            0.28s
 PASS  lease_expiry_fence     an expired lease fences its old owner                      0.96s
-PASS  lease_handover_fence   a handover fences every older epoch write                  0.37s
-PASS  rollback_preserves     rollback keeps every message exactly once                  0.44s
+PASS  lease_handover_fence   a handover fences every older epoch write                  0.22s
+PASS  rollback_preserves     rollback keeps every message exactly once                  0.25s
 grade: 6/6 passed all_pass=true -> evidence/deps/_run/redis.json
-REDIS lease keys=5 ttls=1188, 8389, 5742, 4637, 1225
+REDIS lease keys=6 ttls=7453, 7150, 8205, -2, -2, 1501
 GRADE postgres-store rc=0
-PASS  bridge_idempotent      bridge replay is idempotent and cutover fences legacy writes   0.90s
-PASS  cutover_atomic         cutover flips ownership exactly once                       0.51s
-PASS  cutover_barrier        cutover waits for in-flight writes and never loses one     2.60s
-PASS  dedupe_client_msg      resending a client_msg_id stores one record                0.34s
-PASS  restart_sequence       a restarted gateway continues the durable sequence         0.80s
-PASS  rollback_preserves     rollback keeps every message exactly once                  0.49s
-PASS  seq_contiguous         concurrent writers never produce a gap or duplicate seq    1.54s
-PASS  sync_paging            sync pages by opaque cursor and rejects bad cursors        0.46s
-PASS  sync_snapshot_tail     snapshot cursor stitches exactly onto the tail             0.30s
+PASS  bridge_idempotent      bridge replay is idempotent and cutover fences legacy writes   0.59s
+PASS  cutover_atomic         cutover flips ownership exactly once                       0.37s
+PASS  cutover_barrier        cutover waits for in-flight writes and never loses one     2.50s
+PASS  dedupe_client_msg      resending a client_msg_id stores one record                0.23s
+PASS  restart_sequence       a restarted gateway continues the durable sequence         0.74s
+PASS  rollback_preserves     rollback keeps every message exactly once                  0.40s
+PASS  seq_contiguous         concurrent writers never produce a gap or duplicate seq    1.12s
+PASS  sync_paging            sync pages by opaque cursor and rejects bad cursors        0.43s
+PASS  sync_snapshot_tail     snapshot cursor stitches exactly onto the tail             0.36s
 grade: 9/9 passed all_pass=true -> evidence/deps/_run/postgres.json
 POSTGRES mailbox rows=247
 GRADE nats-events rc=0
-PASS  cutover_barrier        cutover waits for in-flight writes and never loses one     0.66s
-PASS  dedupe_client_msg      resending a client_msg_id stores one record                0.15s
-PASS  seq_contiguous         concurrent writers never produce a gap or duplicate seq    0.31s
+PASS  cutover_barrier        cutover waits for in-flight writes and never loses one     0.68s
+PASS  dedupe_client_msg      resending a client_msg_id stores one record                0.13s
+PASS  seq_contiguous         concurrent writers never produce a gap or duplicate seq    0.29s
 grade: 3/3 passed all_pass=true -> evidence/deps/_run/nats.json
 NATS monitor rc=0
-DEPS all_pass=True wall=41.9s
+DEPS all_pass=True wall=38.8s
 REMOVE bramble-deps-redis rc=0
 REMOVE bramble-deps-pg rc=0
 REMOVE bramble-deps-nats rc=0
