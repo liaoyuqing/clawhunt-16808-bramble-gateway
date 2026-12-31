@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-12-31T07:55:19Z",
+  "bin": "gateway.exe",
+  "scenarios": [
+    {
+      "id": "sync_snapshot_tail",
+      "title": "snapshot cursor stitches exactly onto the tail",
+      "pass": true,
+      "duration_seconds": 0.1629262
+    }
+  ],
+  "passed": 1,
+  "total": 1,
+  "all_pass": true
+}
