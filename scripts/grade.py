@@ -45,7 +45,7 @@ def main():
         build = os.path.join(tmp, "build")
         shutil.copytree(src, build)
         if a.arm == "reference":
-            rc, out = run(["git", "-c", "core.autocrlf=false", "apply", "--whitespace=nowarn", REF_PATCH], cwd=build, env=env)
+            rc, out = run(["git", "-c", "core.autocrlf=false", "apply", "--ignore-whitespace", "--whitespace=nowarn", REF_PATCH], cwd=build, env=env)
             if rc != 0:
                 print("apply reference patch failed:\n" + out, file=sys.stderr)
                 return 2
@@ -53,7 +53,7 @@ def main():
             if not a.patch or not os.path.isfile(a.patch):
                 print("ARM=candidate needs PATCH=<file>", file=sys.stderr)
                 return 2
-            rc, out = run(["git", "-c", "core.autocrlf=false", "apply", "--whitespace=nowarn", os.path.abspath(a.patch)], cwd=build, env=env)
+            rc, out = run(["git", "-c", "core.autocrlf=false", "apply", "--ignore-whitespace", "--whitespace=nowarn", os.path.abspath(a.patch)], cwd=build, env=env)
             if rc != 0:
                 print("apply candidate patch failed:\n" + out, file=sys.stderr)
                 return 2

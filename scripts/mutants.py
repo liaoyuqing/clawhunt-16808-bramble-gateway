@@ -67,7 +67,7 @@ def main():
             tree = os.path.join(tmp, 'tree')
             shutil.copytree(WS, tree)
             rc, out = sh(['git', 'init', '-q'], cwd=tree)
-            rc, out = sh(['git', 'apply', '--whitespace=nowarn', REF_PATCH], cwd=tree)
+            rc, out = sh(['git', 'apply', '--ignore-whitespace', '--whitespace=nowarn', REF_PATCH], cwd=tree)
             if rc != 0:
                 print('reference patch failed for %s: %s' % (mid, out), file=sys.stderr)
                 return 2
