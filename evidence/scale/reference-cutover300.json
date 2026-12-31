@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-12-31T09:18:00Z",
+  "bin": "gateway.exe",
+  "scenarios": [
+    {
+      "id": "cutover_300_exactly_once",
+      "title": "300 writes around a cutover read back exactly once",
+      "pass": true,
+      "duration_seconds": 4.5622009
+    }
+  ],
+  "passed": 1,
+  "total": 1,
+  "all_pass": true
+}

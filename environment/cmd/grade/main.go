@@ -61,6 +61,13 @@ func run(bin, out, only string) int {
 			filter[s] = true
 		}
 	}
+	shownOut := out
+	norm := strings.ReplaceAll(out, "\\", "/")
+	if i := strings.LastIndex(norm, "/evidence/"); i >= 0 {
+		shownOut = norm[i+1:]
+	} else if i := strings.Index(norm, "evidence/"); i >= 0 {
+		shownOut = norm[i:]
+	}
 	rep := Report{GeneratedAt: time.Now().UTC().Format(time.RFC3339), Bin: filepath.Base(bin)}
 	harness.SetBin(bin)
 	names := make([]string, 0, len(scenarios.All))
@@ -75,6 +82,9 @@ func run(bin, out, only string) int {
 		c := scenarios.All[id]
 		t0 := time.Now()
 		tr := &harness.T{}
+		// Scenario id is exported so the driver can name per-scenario frame logs
+		// when BRAMBLE_FRAMES_DIR is set; without it nothing changes.
+		_ = os.Setenv("BRAMBLE_SCENARIO_ID", id)
 		ok := runOne(tr, c, bin)
 		res := CaseResult{ID: id, Title: c.Title, Pass: ok, Duration: time.Since(t0).Seconds()}
 		if !ok {
@@ -97,7 +107,7 @@ func run(bin, out, only string) int {
 		b, _ := json.MarshalIndent(rep, "", "  ")
 		_ = os.WriteFile(out, b, 0o644)
 	}
-	fmt.Printf("grade: %d/%d passed all_pass=%v -> %s\n", rep.Passed, rep.Total, rep.AllPass, out)
+	fmt.Printf("grade: %d/%d passed all_pass=%v -> %s\n", rep.Passed, rep.Total, rep.AllPass, shownOut)
 	if rep.AllPass {
 		return 0
 	}

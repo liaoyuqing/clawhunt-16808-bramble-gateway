@@ -24,6 +24,7 @@ func main() {
 	flag.IntVar(&cfg.WriteDelayMS, "write-delay-ms", 0, "artificial write delay in ms")
 	flag.StringVar(&cfg.Mode, "mode", "new", "gateway role: old or new")
 	flag.StringVar(&addr, "addr", loopbackAddr(), "listen address")
+	flag.StringVar(&cfg.FrameLog, "frame-log", "", "append every WebSocket frame as JSONL to this file (empty disables)")
 	flag.Parse()
 	srv, err := gateway.New(cfg)
 	if err != nil {

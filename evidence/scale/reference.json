@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-12-31T09:20:13Z",
+  "bin": "gateway.exe",
+  "scenarios": [
+    {
+      "id": "ack_loss_reconnect_sync",
+      "title": "a lost ack replayed after reconnect syncs exactly once",
+      "pass": true,
+      "duration_seconds": 0.4732362
+    },
+    {
+      "id": "cutover_300_exactly_once",
+      "title": "300 writes around a cutover read back exactly once",
+      "pass": true,
+      "duration_seconds": 2.4172632
+    },
+    {
+      "id": "fanout_backpressure",
+      "title": "200 subscribers, one slow reader: fanout never blocks and sync catches up",
+      "pass": true,
+      "duration_seconds": 0.9249219
+    }
+  ],
+  "passed": 3,
+  "total": 3,
+  "all_pass": true
+}

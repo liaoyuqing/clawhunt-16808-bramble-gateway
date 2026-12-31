@@ -1,99 +1,141 @@
 {
-  "generated_at": "2026-12-31T08:11:35Z",
+  "generated_at": "2026-12-31T09:33:43Z",
   "bin": "gateway.exe",
   "scenarios": [
+    {
+      "id": "ack_loss_reconnect_sync",
+      "title": "a lost ack replayed after reconnect syncs exactly once",
+      "pass": false,
+      "duration_seconds": 0.2225703,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
     {
       "id": "bridge_idempotent",
       "title": "bridge replay is idempotent and cutover fences legacy writes",
       "pass": false,
-      "duration_seconds": 0.2404544,
+      "duration_seconds": 0.3005957,
+      "detail": "op lease.assign want ok, got code=not_implemented error= raw={\"op\":\"lease.assign\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "cutover_300_exactly_once",
+      "title": "300 writes around a cutover read back exactly once",
+      "pass": false,
+      "duration_seconds": 0.3076455,
       "detail": "op lease.assign want ok, got code=not_implemented error= raw={\"op\":\"lease.assign\",\"ok\":false,\"code\":\"not_implemented\"}\n"
     },
     {
       "id": "cutover_atomic",
       "title": "cutover flips ownership exactly once",
       "pass": false,
-      "duration_seconds": 0.149681,
+      "duration_seconds": 0.2084618,
       "detail": "op lease.assign want ok, got code=not_implemented error= raw={\"op\":\"lease.assign\",\"ok\":false,\"code\":\"not_implemented\"}\n"
     },
     {
       "id": "cutover_barrier",
       "title": "cutover waits for in-flight writes and never loses one",
       "pass": false,
-      "duration_seconds": 0.0609405,
+      "duration_seconds": 0.1073346,
       "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
     },
     {
       "id": "dedupe_client_msg",
       "title": "resending a client_msg_id stores one record",
       "pass": false,
-      "duration_seconds": 0.085701,
+      "duration_seconds": 0.1038087,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "fanout_backpressure",
+      "title": "200 subscribers, one slow reader: fanout never blocks and sync catches up",
+      "pass": false,
+      "duration_seconds": 0.1698088,
       "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
     },
     {
       "id": "lease_exclusive",
       "title": "two gateways cannot own the same tenant at once",
       "pass": false,
-      "duration_seconds": 0.1265391,
+      "duration_seconds": 0.2412102,
       "detail": "want exactly one gateway to win the lease, got 0"
     },
     {
       "id": "lease_expiry_fence",
       "title": "an expired lease fences its old owner",
       "pass": false,
-      "duration_seconds": 0.1002915,
+      "duration_seconds": 0.2056475,
       "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
     },
     {
       "id": "lease_handover_fence",
       "title": "a handover fences every older epoch write",
       "pass": false,
-      "duration_seconds": 0.0991344,
+      "duration_seconds": 0.2109891,
       "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
     },
     {
       "id": "legacy_smoke",
       "title": "legacy gateway append and sync still works",
       "pass": true,
-      "duration_seconds": 0.0480159
+      "duration_seconds": 0.1364879
     },
     {
       "id": "restart_sequence",
       "title": "a restarted gateway continues the durable sequence",
       "pass": false,
-      "duration_seconds": 0.0458724,
+      "duration_seconds": 0.1255177,
       "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
     },
     {
       "id": "rollback_preserves",
       "title": "rollback keeps every message exactly once",
       "pass": false,
-      "duration_seconds": 0.0954009,
+      "duration_seconds": 0.2215289,
       "detail": "op lease.assign want ok, got code=not_implemented error= raw={\"op\":\"lease.assign\",\"ok\":false,\"code\":\"not_implemented\"}\n"
     },
     {
       "id": "seq_contiguous",
       "title": "concurrent writers never produce a gap or duplicate seq",
       "pass": false,
-      "duration_seconds": 0.0496348,
+      "duration_seconds": 0.1101725,
       "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
     },
     {
       "id": "sync_paging",
       "title": "sync pages by opaque cursor and rejects bad cursors",
       "pass": false,
-      "duration_seconds": 0.0476672,
+      "duration_seconds": 0.1295776,
       "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
     },
     {
       "id": "sync_snapshot_tail",
       "title": "snapshot cursor stitches exactly onto the tail",
       "pass": false,
-      "duration_seconds": 0.0486968,
+      "duration_seconds": 0.1407154,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "ws_append_sync",
+      "title": "websocket append, dedupe, paging and error frames (old and new mode)",
+      "pass": false,
+      "duration_seconds": 0.2934121,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "ws_reconnect_ack_loss",
+      "title": "append whose ack was lost appears exactly once after reconnect",
+      "pass": false,
+      "duration_seconds": 0.1793711,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "ws_subscribe_fanout",
+      "title": "a slow subscriber never starves fast subscribers and catches up by sync",
+      "pass": false,
+      "duration_seconds": 0.1364437,
       "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
     }
   ],
   "passed": 1,
-  "total": 13,
+  "total": 19,
   "all_pass": false
 }

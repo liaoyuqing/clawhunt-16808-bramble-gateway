@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-12-31T09:18:11Z",
+  "bin": "gateway.exe",
+  "scenarios": [
+    {
+      "id": "ack_loss_reconnect_sync",
+      "title": "a lost ack replayed after reconnect syncs exactly once",
+      "pass": true,
+      "duration_seconds": 0.3407154
+    }
+  ],
+  "passed": 1,
+  "total": 1,
+  "all_pass": true
+}

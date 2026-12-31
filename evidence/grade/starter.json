@@ -1,0 +1,141 @@
+{
+  "generated_at": "2026-12-31T09:42:14Z",
+  "bin": "gateway.exe",
+  "scenarios": [
+    {
+      "id": "ack_loss_reconnect_sync",
+      "title": "a lost ack replayed after reconnect syncs exactly once",
+      "pass": false,
+      "duration_seconds": 0.2361333,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "bridge_idempotent",
+      "title": "bridge replay is idempotent and cutover fences legacy writes",
+      "pass": false,
+      "duration_seconds": 0.3410027,
+      "detail": "op lease.assign want ok, got code=not_implemented error= raw={\"op\":\"lease.assign\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "cutover_300_exactly_once",
+      "title": "300 writes around a cutover read back exactly once",
+      "pass": false,
+      "duration_seconds": 0.3240354,
+      "detail": "op lease.assign want ok, got code=not_implemented error= raw={\"op\":\"lease.assign\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "cutover_atomic",
+      "title": "cutover flips ownership exactly once",
+      "pass": false,
+      "duration_seconds": 0.2470621,
+      "detail": "op lease.assign want ok, got code=not_implemented error= raw={\"op\":\"lease.assign\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "cutover_barrier",
+      "title": "cutover waits for in-flight writes and never loses one",
+      "pass": false,
+      "duration_seconds": 0.1425242,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "dedupe_client_msg",
+      "title": "resending a client_msg_id stores one record",
+      "pass": false,
+      "duration_seconds": 0.1396985,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "fanout_backpressure",
+      "title": "200 subscribers, one slow reader: fanout never blocks and sync catches up",
+      "pass": false,
+      "duration_seconds": 0.1386812,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "lease_exclusive",
+      "title": "two gateways cannot own the same tenant at once",
+      "pass": false,
+      "duration_seconds": 0.2288793,
+      "detail": "want exactly one gateway to win the lease, got 0"
+    },
+    {
+      "id": "lease_expiry_fence",
+      "title": "an expired lease fences its old owner",
+      "pass": false,
+      "duration_seconds": 0.1885872,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "lease_handover_fence",
+      "title": "a handover fences every older epoch write",
+      "pass": false,
+      "duration_seconds": 0.1781159,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "legacy_smoke",
+      "title": "legacy gateway append and sync still works",
+      "pass": true,
+      "duration_seconds": 0.0991365
+    },
+    {
+      "id": "restart_sequence",
+      "title": "a restarted gateway continues the durable sequence",
+      "pass": false,
+      "duration_seconds": 0.1019989,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "rollback_preserves",
+      "title": "rollback keeps every message exactly once",
+      "pass": false,
+      "duration_seconds": 0.1855705,
+      "detail": "op lease.assign want ok, got code=not_implemented error= raw={\"op\":\"lease.assign\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "seq_contiguous",
+      "title": "concurrent writers never produce a gap or duplicate seq",
+      "pass": false,
+      "duration_seconds": 0.0944907,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "sync_paging",
+      "title": "sync pages by opaque cursor and rejects bad cursors",
+      "pass": false,
+      "duration_seconds": 0.0951212,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "sync_snapshot_tail",
+      "title": "snapshot cursor stitches exactly onto the tail",
+      "pass": false,
+      "duration_seconds": 0.0906432,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "ws_append_sync",
+      "title": "websocket append, dedupe, paging and error frames (old and new mode)",
+      "pass": false,
+      "duration_seconds": 0.1821604,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "ws_reconnect_ack_loss",
+      "title": "append whose ack was lost appears exactly once after reconnect",
+      "pass": false,
+      "duration_seconds": 0.0956288,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "ws_subscribe_fanout",
+      "title": "a slow subscriber never starves fast subscribers and catches up by sync",
+      "pass": false,
+      "duration_seconds": 0.0936098,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    }
+  ],
+  "passed": 1,
+  "total": 19,
+  "all_pass": false
+}

@@ -1,0 +1,56 @@
+# Bramble gateway Docker dependency check
+# pinned images, compose config, internal network reachability and egress blocking
+
+golang:1.22.9-bookworm rc=0 Id=sha256:a2469f84a2a394bf8a511c978e518a8f3086e66d9dd0085daf458724782f37a1 RepoTags=["golang:1.22.9-bookworm","golang:1.22.9-bookworm"] RepoDigests=["golang@sha256:a2469f84a2a394bf8a511c978e518a8f3086e66d9dd0085daf458724782f37a1","golang@sha256:a2469f84a2a394bf8a511c978e518a8f3086e66d9dd0085daf458724782f37a1"]
+postgres:16.3 rc=0 Id=sha256:d0f363f8366fbc3f52d172c6e76bc27151c3d643b870e1062b4e8bfe65baf609 RepoTags=["postgres:16.3","postgres:16.3"] RepoDigests=["postgres@sha256:d0f363f8366fbc3f52d172c6e76bc27151c3d643b870e1062b4e8bfe65baf609","postgres@sha256:d0f363f8366fbc3f52d172c6e76bc27151c3d643b870e1062b4e8bfe65baf609"]
+nats:2.10.14-alpine rc=0 Id=sha256:81f36bfe9dfef7cd3768abaf55fc309123cf6bf1cb0d8305a6700ff36034b93b RepoTags=["nats:2.10.14-alpine","nats:2.10.14-alpine"] RepoDigests=["nats@sha256:81f36bfe9dfef7cd3768abaf55fc309123cf6bf1cb0d8305a6700ff36034b93b","nats@sha256:81f36bfe9dfef7cd3768abaf55fc309123cf6bf1cb0d8305a6700ff36034b93b"]
+redis:7.2.4 rc=0 Id=sha256:5a93f6b2e391b78e8bd3f9e7e1e1e06aeb5295043b4703fb88392835cec924a0 RepoTags=["redis:7.2.4","redis:7.2.4"] RepoDigests=["redis@sha256:5a93f6b2e391b78e8bd3f9e7e1e1e06aeb5295043b4703fb88392835cec924a0","redis@sha256:5a93f6b2e391b78e8bd3f9e7e1e1e06aeb5295043b4703fb88392835cec924a0"]
+bramble-grade:local rc=0 Id=sha256:6fec780d06812cfcd0c2fc15220582fed703d2cd16f70048b51cf272562972f0 RepoTags=["bramble-grade:local"] RepoDigests=["bramble-grade@sha256:6fec780d06812cfcd0c2fc15220582fed703d2cd16f70048b51cf272562972f0"]
+
+compose config -q rc=0
+
+
+$ docker compose -f docker/docker-compose.yml up -d --wait postgres nats redis
+UP_EXIT=0
+ Network bramble-grade-internal Creating 
+ Network bramble-grade-internal Created 
+ Container bramble-grade-redis-1 Creating 
+ Container bramble-grade-nats-1 Creating 
+ Container bramble-grade-postgres-1 Creating 
+ Container bramble-grade-nats-1 Created 
+ Container bramble-grade-redis-1 Created 
+ Container bramble-grade-postgres-1 Created 
+ Container bramble-grade-redis-1 Starting 
+ Container bramble-grade-nats-1 Starting 
+ Container bramble-grade-postgres-1 Starting 
+ Container bramble-grade-redis-1 Started 
+ Container bramble-grade-nats-1 Started 
+ Container bramble-grade-postgres-1 Started 
+ Container bramble-grade-redis-1 Waiting 
+ Container bramble-grade-postgres-1 Waiting 
+ Container bramble-grade-nats-1 Waiting 
+ Container bramble-grade-redis-1 Healthy 
+ Container bramble-grade-nats-1 Healthy 
+ Container bramble-grade-postgres-1 Healthy
+
+$ docker run --rm --network bramble-grade-internal --entrypoint python3 bramble-grade:local -c <probe>
+reachable postgres 5432
+reachable nats 4222
+reachable redis 6379
+redis_ping +PONG
+nats_healthz {"status":"ok"}
+blocked 1.1.1.1 443 OSError
+blocked 8.8.8.8 53 OSError
+PROBE_EXIT=0
+
+postgres rc=0 /var/run/postgresql:5432 - accepting connections
+nats rc=0 nats-server: v2.10.14
+redis rc=0 PONG
+
+$ docker compose -f docker/docker-compose.yml ps
+NAME                       IMAGE                 SERVICE    STATUS
+bramble-grade-nats-1       nats:2.10.14-alpine   nats       Up 8 seconds (healthy)
+bramble-grade-postgres-1   postgres:16.3         postgres   Up 8 seconds (healthy)
+bramble-grade-redis-1      redis:7.2.4           redis      Up 9 seconds (healthy)
+
+DEPS_CHECK all_pass=true

@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-12-31T09:58:18Z",
+  "bin": "gateway.exe",
+  "scenarios": [
+    {
+      "id": "ws_append_sync",
+      "title": "websocket append, dedupe, paging and error frames (old and new mode)",
+      "pass": true,
+      "duration_seconds": 0.6270054
+    },
+    {
+      "id": "ws_reconnect_ack_loss",
+      "title": "append whose ack was lost appears exactly once after reconnect",
+      "pass": true,
+      "duration_seconds": 0.3454502
+    },
+    {
+      "id": "ws_subscribe_fanout",
+      "title": "a slow subscriber never starves fast subscribers and catches up by sync",
+      "pass": true,
+      "duration_seconds": 1.9107315
+    }
+  ],
+  "passed": 3,
+  "total": 3,
+  "all_pass": true
+}

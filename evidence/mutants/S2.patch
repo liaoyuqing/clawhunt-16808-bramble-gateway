@@ -1,8 +1,8 @@
 diff --git a/internal/store/store.go b/internal/store/store.go
-index 92ab6c9..9ec2c4f 100644
+index 844b178..efe7fa1 100644
 --- a/internal/store/store.go
 +++ b/internal/store/store.go
-@@ -288,6 +288,9 @@ func (s *Store) Sync(tenantName, after string, limit int) ([]Record, string, boo
+@@ -319,6 +319,9 @@ func (s *Store) Sync(tenantName, after string, limit int) ([]Record, string, boo
  	if limit > 0 && int(afterN)+limit < end {
  		end = int(afterN) + limit
  	}

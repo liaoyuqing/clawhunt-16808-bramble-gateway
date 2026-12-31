@@ -9,6 +9,8 @@ import (
 	"encoding/json"
 	"net"
 	"net/http"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	"bramble-gateway/internal/legacy"
@@ -26,6 +28,7 @@ type Config struct {
 	Mode         string
 	BridgeDown   bool
 	WriteDelayMS int
+	FrameLog     string
 }
 
 type Op struct {
@@ -66,6 +69,11 @@ type Server struct {
 	st  *store.Store
 	lg  *legacy.Logger
 	srv *http.Server
+	fl  *frameLog
+
+	wsMu    sync.Mutex
+	wsConns map[*wsConn]struct{}
+	wsSeq   atomic.Int64
 }
 
 func New(cfg Config) (*Server, error) {
@@ -77,7 +85,11 @@ func New(cfg Config) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Server{cfg: cfg, st: st, lg: lg}, nil
+	fl, err := openFrameLog(cfg.FrameLog)
+	if err != nil {
+		return nil, err
+	}
+	return &Server{cfg: cfg, st: st, lg: lg, fl: fl, wsConns: map[*wsConn]struct{}{}}, nil
 }
 
 func (srv *Server) Handler() http.Handler {
@@ -92,6 +104,7 @@ func (srv *Server) Handler() http.Handler {
 		w.Header().Set("content-type", "application/json")
 		json.NewEncoder(w).Encode(srv.Dispatch(op))
 	})
+	mux.HandleFunc("/ws", srv.handleWS)
 	return mux
 }
 

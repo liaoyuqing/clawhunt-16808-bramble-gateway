@@ -1,0 +1,30 @@
+{
+  "generated_at": "2026-12-31T09:17:47Z",
+  "bin": "gateway.exe",
+  "scenarios": [
+    {
+      "id": "ack_loss_reconnect_sync",
+      "title": "a lost ack replayed after reconnect syncs exactly once",
+      "pass": false,
+      "duration_seconds": 0.1363977,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "cutover_300_exactly_once",
+      "title": "300 writes around a cutover read back exactly once",
+      "pass": false,
+      "duration_seconds": 0.1472621,
+      "detail": "op lease.assign want ok, got code=not_implemented error= raw={\"op\":\"lease.assign\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    },
+    {
+      "id": "fanout_backpressure",
+      "title": "200 subscribers, one slow reader: fanout never blocks and sync catches up",
+      "pass": false,
+      "duration_seconds": 0.0581722,
+      "detail": "op lease.acquire want ok, got code=not_implemented error= raw={\"op\":\"lease.acquire\",\"ok\":false,\"code\":\"not_implemented\"}\n"
+    }
+  ],
+  "passed": 0,
+  "total": 3,
+  "all_pass": false
+}

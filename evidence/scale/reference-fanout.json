@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-12-31T09:18:18Z",
+  "bin": "gateway.exe",
+  "scenarios": [
+    {
+      "id": "fanout_backpressure",
+      "title": "200 subscribers, one slow reader: fanout never blocks and sync catches up",
+      "pass": true,
+      "duration_seconds": 2.6148555
+    }
+  ],
+  "passed": 1,
+  "total": 1,
+  "all_pass": true
+}

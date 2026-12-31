@@ -1,0 +1,5 @@
+seed tier=metadata seed=20261231 tenants=32 users=40000 rooms=600 messages_per_user=50 declared_messages=2000000 generated_messages=0
+seed file rooms.jsonl records=600 bytes=28200 sha256=d0c88ccc30a6dd13249c6b8dd6a30ead631a95e334407c80db50d0a843be84f6
+seed file tenants.jsonl records=32 bytes=2592 sha256=3c8d8448a17eb809fc9e4ac850b92fe0a339e6df0f6d13fa3c0439f6c28e460c
+seed file users.jsonl records=40000 bytes=2640000 sha256=8d06168f52983183c74d192134307bfcf1c0064b94aa5d57091792489a6389fc
+seed manifest sha256=59d2a41bb00de4c25b52062ff21446d037055338d5066345d1e90002e1af309b verified=true wall_seconds=0.466

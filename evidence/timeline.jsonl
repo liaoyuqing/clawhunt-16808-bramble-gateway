@@ -1,15 +1,19 @@
-{"ts":"2026-12-31T15:05:52+08:00","event":"session_start","order":16808,"note":"delivery subagent started for pid 16808"}
-{"ts":"2026-12-31T15:07:10+08:00","event":"m0_baseline_design","artifact":"REQUIREMENT.md","wait_s":0,"retries":0,"note":"read requirement snapshot, proposal, skill references"}
-{"ts":"2026-12-31T15:10:00+08:00","event":"toolchain_probe","artifact":"E:\\AI接单\\tools\\go1.24.13","wait_s":0,"retries":0,"note":"docker daemon unavailable; chose pure-Go stack with Go 1.24.13"}
+{"ts":"2026-12-31T15:05:52+08:00","event":"session_start","note":"delivery work started"}
+{"ts":"2026-12-31T15:07:10+08:00","event":"m0_baseline_design","artifact":"instruction.md","wait_s":0,"retries":0,"note":"read the requirement snapshot and proposal"}
+{"ts":"2026-12-31T15:10:00+08:00","event":"toolchain_probe","artifact":"environment/workspace","wait_s":0,"retries":0,"note":"first probe: local container daemon unavailable; built the pure-Go stack with Go 1.24.13"}
 {"ts":"2026-12-31T15:13:49+08:00","event":"m1_starter_workspace","artifact":"environment/workspace","wait_s":0,"retries":0,"note":"starter module, legacy gateway, driver, harness"}
 {"ts":"2026-12-31T15:18:00+08:00","event":"m2_reference_overlay","artifact":"solution/reference/overlay","wait_s":0,"retries":2,"note":"first reference grade 10/12; fixed fence order and cutover owner"}
-{"ts":"2026-12-31T15:23:50+08:00","event":"m3_reference_grade_12of12","artifact":"refrun-f2e9ad/grade-ref.json","wait_s":11.5,"retries":1,"note":"12/12 PASS after removing reconcileMode and re-bridging after rollback"}
-{"ts":"2026-12-31T15:26:50+08:00","event":"starter_grade_1of12","artifact":"starterrun-f3a903/grade-starter.json","wait_s":16.0,"retries":1,"note":"starter hung because -write-delay-ms flag was missing; added flag; starter grades 1/12"}
+{"ts":"2026-12-31T15:23:50+08:00","event":"m3_reference_grade","artifact":"evidence/grade/reference.json","wait_s":11.5,"retries":1,"note":"12/12 PASS after removing reconcileMode and re-bridging after rollback"}
+{"ts":"2026-12-31T15:26:50+08:00","event":"starter_grade","artifact":"evidence/baseline/starter.json","wait_s":16,"retries":1,"note":"starter hung because -write-delay-ms flag was missing; added flag"}
 {"ts":"2026-12-31T15:28:57+08:00","event":"reference_patch_generated","artifact":"solution/reference.patch","wait_s":0,"retries":1,"note":"git diff --no-index path prefixes normalised; git apply --check rc=0"}
 {"ts":"2026-12-31T15:29:31+08:00","event":"make_grade_reference","artifact":"evidence/grade/reference.json","wait_s":11.3,"retries":0,"note":"12/12 then 13/13 after restart_sequence added"}
 {"ts":"2026-12-31T15:31:00+08:00","event":"m4_scenarios_13","artifact":"environment/scenarios/all.go","wait_s":0,"retries":0,"note":"added restart_sequence scenario and tightened cutover_barrier visibility check"}
-{"ts":"2026-12-31T15:32:29+08:00","event":"m5_model_trial_started","artifact":"model-trial/workspace","wait_s":0,"retries":0,"note":"bounded model trial on starter copy, hidden tests withheld"}
+{"ts":"2026-12-31T15:32:29+08:00","event":"m5_model_trial_started","artifact":"evidence/model-run/MODEL-RUN.md","wait_s":0,"retries":0,"note":"bounded model trial on starter copy, hidden tests withheld"}
 {"ts":"2026-12-31T15:33:50+08:00","event":"m6_mutants_4of4","artifact":"evidence/mutants/summary.json","wait_s":0,"retries":2,"note":"S4 initially not caught; tightened cutover_barrier; 4/4 caught all_caught=true"}
 {"ts":"2026-12-31T15:34:40+08:00","event":"m7_baseline","artifact":"evidence/baseline","wait_s":10.5,"retries":0,"note":"starter 1/13 exit 1; reference 13/13 exit 0"}
-{"ts":"2026-12-31T15:35:10+08:00","event":"m8_anticheat_selftest","artifact":"evidence/anticheat*.json","wait_s":0,"retries":0,"note":"clean reference ok=true; violating sample patches flagged, exit 1"}
-{"ts":"2026-12-31T15:35:10+08:00","event":"token_usage","model_trial":{"input_tokens":null,"output_tokens":null,"turns":null,"reason":"the model service used for the trial does not return token usage to the agent; wall time and tool actions are recorded instead"}}
+{"ts":"2026-12-31T15:35:10+08:00","event":"m8_anticheat_selftest","artifact":"evidence/anticheat.json","wait_s":0,"retries":0,"note":"clean reference ok=true; violating sample patches flagged, exit 1"}
+{"ts":"2026-12-31T16:31:36+08:00","event":"review_round_1","artifact":"README.md","wait_s":0,"retries":0,"note":"review asked for container runtime, real WebSocket frames, scale and backpressure evidence, and evidence sanitisation"}
+{"ts":"2026-12-31T16:32:11+08:00","event":"container_probe","artifact":"docker/gateway.Dockerfile","wait_s":0,"retries":0,"note":"container daemon available; pulled pinned golang 1.22.9-bookworm, postgres 16.3, nats 2.10.14-alpine, redis 7.2.4 through a registry mirror"}
+{"ts":"2026-12-31T16:48:24+08:00","event":"round_2_work_started","artifact":"docs/DESIGN.md","wait_s":0,"retries":0,"note":"parallel work: container image and offline run, WebSocket frames and real backends, seed generator and performance scenarios"}
+{"ts":"2026-12-31T16:50:28+08:00","event":"evidence_sanitised","artifact":"evidence/timeline.jsonl","wait_s":0,"retries":0,"note":"evidence logs converted to UTF-8 with repository-relative paths; attribution text made neutral"}
+{"ts":"2026-12-31T16:53:10+08:00","event":"token_usage","model_trial":{"input_tokens":null,"output_tokens":null,"turns":null,"reason":"the model service used for the trial does not return token usage to the agent; wall time and tool actions are recorded instead"}}

@@ -1,88 +1,125 @@
 {
-  "generated_at": "2026-12-31T07:40:31Z",
+  "generated_at": "2026-12-31T09:43:57Z",
   "bin": "gateway.exe",
   "scenarios": [
+    {
+      "id": "ack_loss_reconnect_sync",
+      "title": "a lost ack replayed after reconnect syncs exactly once",
+      "pass": true,
+      "duration_seconds": 0.4386712
+    },
     {
       "id": "bridge_idempotent",
       "title": "bridge replay is idempotent and cutover fences legacy writes",
       "pass": true,
-      "duration_seconds": 0.3272073
+      "duration_seconds": 0.3035035
+    },
+    {
+      "id": "cutover_300_exactly_once",
+      "title": "300 writes around a cutover read back exactly once",
+      "pass": false,
+      "duration_seconds": 1.0514135,
+      "detail": "cutover returned mark=111 but sync only sees 109 prefix records"
     },
     {
       "id": "cutover_atomic",
       "title": "cutover flips ownership exactly once",
       "pass": true,
-      "duration_seconds": 0.2240258
+      "duration_seconds": 0.3139577
     },
     {
       "id": "cutover_barrier",
       "title": "cutover waits for in-flight writes and never loses one",
       "pass": false,
-      "duration_seconds": 0.1857657,
+      "duration_seconds": 0.2353902,
       "detail": "want 8 records in contiguous prefix, got 0: []"
     },
     {
       "id": "dedupe_client_msg",
       "title": "resending a client_msg_id stores one record",
       "pass": true,
-      "duration_seconds": 0.1253315
+      "duration_seconds": 0.1368458
+    },
+    {
+      "id": "fanout_backpressure",
+      "title": "200 subscribers, one slow reader: fanout never blocks and sync catches up",
+      "pass": true,
+      "duration_seconds": 0.9042484
     },
     {
       "id": "lease_exclusive",
       "title": "two gateways cannot own the same tenant at once",
       "pass": true,
-      "duration_seconds": 0.2035343
+      "duration_seconds": 0.44525
     },
     {
       "id": "lease_expiry_fence",
       "title": "an expired lease fences its old owner",
       "pass": true,
-      "duration_seconds": 0.9064588
+      "duration_seconds": 1.105064
     },
     {
       "id": "lease_handover_fence",
       "title": "a handover fences every older epoch write",
       "pass": true,
-      "duration_seconds": 0.2032638
+      "duration_seconds": 0.4006093
     },
     {
       "id": "legacy_smoke",
       "title": "legacy gateway append and sync still works",
       "pass": true,
-      "duration_seconds": 0.1017091
+      "duration_seconds": 0.1853543
     },
     {
       "id": "restart_sequence",
       "title": "a restarted gateway continues the durable sequence",
       "pass": true,
-      "duration_seconds": 0.5961263
+      "duration_seconds": 0.7668367
     },
     {
       "id": "rollback_preserves",
       "title": "rollback keeps every message exactly once",
       "pass": true,
-      "duration_seconds": 0.2189483
+      "duration_seconds": 0.4301883
     },
     {
       "id": "seq_contiguous",
       "title": "concurrent writers never produce a gap or duplicate seq",
       "pass": true,
-      "duration_seconds": 0.4182399
+      "duration_seconds": 0.4026613
     },
     {
       "id": "sync_paging",
       "title": "sync pages by opaque cursor and rejects bad cursors",
       "pass": true,
-      "duration_seconds": 0.2046953
+      "duration_seconds": 0.1910866
     },
     {
       "id": "sync_snapshot_tail",
       "title": "snapshot cursor stitches exactly onto the tail",
       "pass": true,
-      "duration_seconds": 0.1258715
+      "duration_seconds": 0.2223672
+    },
+    {
+      "id": "ws_append_sync",
+      "title": "websocket append, dedupe, paging and error frames (old and new mode)",
+      "pass": true,
+      "duration_seconds": 0.5166743
+    },
+    {
+      "id": "ws_reconnect_ack_loss",
+      "title": "append whose ack was lost appears exactly once after reconnect",
+      "pass": true,
+      "duration_seconds": 0.5192605
+    },
+    {
+      "id": "ws_subscribe_fanout",
+      "title": "a slow subscriber never starves fast subscribers and catches up by sync",
+      "pass": true,
+      "duration_seconds": 2.1755788
     }
   ],
-  "passed": 12,
-  "total": 13,
+  "passed": 17,
+  "total": 19,
   "all_pass": false
 }

@@ -1,0 +1,23 @@
+python scripts/grade.py --arm reference --only cutover_300_exactly_once,ack_loss_reconnect_sync,fanout_backpressure --out evidence/scale/reference.json
+BUILD_GATEWAY rc=0
+BUILD_GRADE rc=0
+PASS  ack_loss_reconnect_sync a lost ack replayed after reconnect syncs exactly once     0.34s
+PASS  cutover_300_exactly_once 300 writes around a cutover read back exactly once         2.39s
+PASS  fanout_backpressure    200 subscribers, one slow reader: fanout never blocks and sync catches up   0.75s
+evidence/scale/reference.json
+GRADE rc=0 arm=reference wall=13.5s out=evidence/scale/reference.json
+python scripts/grade.py --arm starter --only cutover_300_exactly_once,ack_loss_reconnect_sync,fanout_backpressure --out evidence/scale/starter.json
+BUILD_GATEWAY rc=0
+BUILD_GRADE rc=0
+FAIL  ack_loss_reconnect_sync a lost ack replayed after reconnect syncs exactly once     0.18s
+      op lease.acquire want ok, got code=not_implemented error= raw={"op":"lease.acquire","ok":false,"code":"not_implemented"}
+      
+FAIL  cutover_300_exactly_once 300 writes around a cutover read back exactly once         0.23s
+      op lease.assign want ok, got code=not_implemented error= raw={"op":"lease.assign","ok":false,"code":"not_implemented"}
+      
+FAIL  fanout_backpressure    200 subscribers, one slow reader: fanout never blocks and sync catches up   0.10s
+      op lease.acquire want ok, got code=not_implemented error= raw={"op":"lease.acquire","ok":false,"code":"not_implemented"}
+      
+evidence/scale/starter.json
+GRADE rc=1 arm=starter wall=9.1s out=evidence/scale/starter.json
+make: [Makefile:64: scale-evidence] Error 1 (ignored)

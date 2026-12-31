@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -36,6 +37,7 @@ type Config struct {
 	Mode       string
 	BridgeDown bool
 	WriteDelayMS int
+	FrameLog     string
 }
 
 type gwServer struct {
@@ -44,6 +46,7 @@ type gwServer struct {
 	st     *store.Store
 	br     *bridge.Bridge
 	lg     *legacy.Logger
+	srv    *Server
 
 	mu       sync.Mutex
 	cutovers map[string]int64
@@ -99,6 +102,12 @@ type Server struct {
 	s   *gwServer
 	readyAddr string
 	srv *http.Server
+
+	fl      *frameLog
+	wsMu    sync.Mutex
+	wsConns map[*wsConn]struct{}
+	wsSeq   atomic.Int64
+	events  *eventPublisher
 }
 
 // New opens the gateway's state. Reference implementation.
@@ -112,24 +121,55 @@ func New(cfg Config) (*Server, error) {
 	if cfg.Mode == "" {
 		cfg.Mode = "new"
 	}
-	ls, err := lease.Open(cfg.LeaseDir)
+	var ls *lease.Store
+	var err error
+	if strings.EqualFold(os.Getenv("BRAMBLE_LEASE_BACKEND"), "redis") {
+		ls, err = lease.OpenRedis(os.Getenv("BRAMBLE_REDIS_ADDR"), cfg.LeaseDir)
+	} else {
+		ls, err = lease.Open(cfg.LeaseDir)
+	}
 	if err != nil {
 		return nil, err
 	}
-	st, err := store.Open(cfg.DataDir, true)
+	var st *store.Store
+	if strings.EqualFold(os.Getenv("BRAMBLE_STORE_BACKEND"), "postgres") {
+		st, err = store.OpenPostgres(os.Getenv("BRAMBLE_PG_DSN"), cfg.DataDir)
+	} else {
+		st, err = store.Open(cfg.DataDir, true)
+	}
 	if err != nil {
 		return nil, err
 	}
 	if cfg.WriteDelayMS > 0 {
 		st.SetWriteDelay(time.Duration(cfg.WriteDelayMS) * time.Millisecond)
 	}
+	var events *eventPublisher
+	if strings.EqualFold(os.Getenv("BRAMBLE_EVENTS"), "nats") {
+		events, err = openEvents(os.Getenv("BRAMBLE_NATS_URL"), os.Getenv("BRAMBLE_NATS_STREAM"))
+		if err != nil {
+			return nil, err
+		}
+		// Publish after commit; a publish failure is logged and does not undo
+		// the durable record (the stream can be replayed from the mailbox id).
+		st.SetOnAppend(func(tenant string, rec mailbox.Record) {
+			if perr := events.publish(tenant, rec); perr != nil {
+				log.Printf("events: publish tenant=%s seq=%d: %v", tenant, rec.Seq, perr)
+			}
+		})
+	}
 	br := bridge.New(st, cfg.BridgeDir)
 	lg, err := legacy.Open(cfg.LegacyDir)
 	if err != nil {
 		return nil, err
 	}
+	fl, err := openFrameLog(cfg.FrameLog)
+	if err != nil {
+		return nil, err
+	}
 	s := &gwServer{cfg: cfg, leases: ls, st: st, br: br, lg: lg, cutovers: map[string]int64{}}
-	return &Server{cfg: cfg, s: s}, nil
+	srv := &Server{cfg: cfg, s: s, fl: fl, wsConns: map[*wsConn]struct{}{}, events: events}
+	s.srv = srv
+	return srv, nil
 }
 
 func (g *gwServer) lgFind(tenant, clientMsgID string) (int64, bool) {
@@ -152,6 +192,7 @@ func (srv *Server) Handler() http.Handler {
 	})
 	mux.HandleFunc("/op", srv.s.handleOp)
 	mux.HandleFunc("/metrics", srv.s.handleMetrics)
+	mux.HandleFunc("/ws", srv.handleWS)
 	return mux
 }
 

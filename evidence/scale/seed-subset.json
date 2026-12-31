@@ -1,0 +1,229 @@
+{
+  "generated_at": "2026-12-31T09:17:22Z",
+  "manifest": {
+    "files": [
+      {
+        "bytes": 1128,
+        "path": "rooms.jsonl",
+        "records": 24,
+        "sha256": "608c42e268186f6a1d88e1da43121d233891f4324d24748bfed5885a79f281d4"
+      },
+      {
+        "bytes": 300,
+        "path": "tenants.jsonl",
+        "records": 4,
+        "sha256": "62efe79e1f3b93289084ccfcf4a460f70535e10caf1e63c071fd9e90c4bc4f5b"
+      },
+      {
+        "bytes": 9285,
+        "path": "tenants/s01/history.jsonl",
+        "records": 75,
+        "sha256": "ccf3b793ead8f6e70f46dd5766a467ba3661a564596f161d4afddcf86ab81e01"
+      },
+      {
+        "bytes": 9266,
+        "path": "tenants/s02/history.jsonl",
+        "records": 75,
+        "sha256": "2e732ba43c4e69b8f7acc7ee31c017a6be2e5dbb63821597f5ce19ef632849a1"
+      },
+      {
+        "bytes": 9263,
+        "path": "tenants/s03/history.jsonl",
+        "records": 75,
+        "sha256": "b7b9b80573c977d42afe46100d43828af39796f309a7a663b94a90d42daa5b2a"
+      },
+      {
+        "bytes": 9299,
+        "path": "tenants/s04/history.jsonl",
+        "records": 75,
+        "sha256": "3179c21bde8b18d3e0732ff36b612e4e5c2ba27d55c3f37a78fd42b911635a25"
+      },
+      {
+        "bytes": 6600,
+        "path": "users.jsonl",
+        "records": 100,
+        "sha256": "7868cd1a01c5b632167408a5084cdaf22145711dcd234aaaebca23439d213835"
+      }
+    ],
+    "schema": "bramble-seed-manifest/1",
+    "seed": 20261231,
+    "spec": {
+      "declared_messages": 300,
+      "generated_messages": 300,
+      "history_written": true,
+      "messages_per_user": 3,
+      "rooms": 24,
+      "tenants": 4,
+      "users": 100
+    },
+    "tenants": [
+      {
+        "history_file": "tenants/s01/history.jsonl",
+        "history_messages": 75,
+        "id": "s01",
+        "rooms": [
+          "r000",
+          "r001",
+          "r002",
+          "r003",
+          "r004",
+          "r005"
+        ],
+        "users": [
+          "u0000",
+          "u0001",
+          "u0002",
+          "u0003",
+          "u0004",
+          "u0005",
+          "u0006",
+          "u0007",
+          "u0008",
+          "u0009",
+          "u000a",
+          "u000b",
+          "u000c",
+          "u000d",
+          "u000e",
+          "u000f",
+          "u000g",
+          "u000h",
+          "u000i",
+          "u000j",
+          "u000k",
+          "u000l",
+          "u000m",
+          "u000n",
+          "u000o"
+        ]
+      },
+      {
+        "history_file": "tenants/s02/history.jsonl",
+        "history_messages": 75,
+        "id": "s02",
+        "rooms": [
+          "r006",
+          "r007",
+          "r008",
+          "r009",
+          "r010",
+          "r011"
+        ],
+        "users": [
+          "u000p",
+          "u000q",
+          "u000r",
+          "u000s",
+          "u000t",
+          "u000u",
+          "u000v",
+          "u000w",
+          "u000x",
+          "u000y",
+          "u000z",
+          "u0010",
+          "u0011",
+          "u0012",
+          "u0013",
+          "u0014",
+          "u0015",
+          "u0016",
+          "u0017",
+          "u0018",
+          "u0019",
+          "u001a",
+          "u001b",
+          "u001c",
+          "u001d"
+        ]
+      },
+      {
+        "history_file": "tenants/s03/history.jsonl",
+        "history_messages": 75,
+        "id": "s03",
+        "rooms": [
+          "r012",
+          "r013",
+          "r014",
+          "r015",
+          "r016",
+          "r017"
+        ],
+        "users": [
+          "u001e",
+          "u001f",
+          "u001g",
+          "u001h",
+          "u001i",
+          "u001j",
+          "u001k",
+          "u001l",
+          "u001m",
+          "u001n",
+          "u001o",
+          "u001p",
+          "u001q",
+          "u001r",
+          "u001s",
+          "u001t",
+          "u001u",
+          "u001v",
+          "u001w",
+          "u001x",
+          "u001y",
+          "u001z",
+          "u0020",
+          "u0021",
+          "u0022"
+        ]
+      },
+      {
+        "history_file": "tenants/s04/history.jsonl",
+        "history_messages": 75,
+        "id": "s04",
+        "rooms": [
+          "r018",
+          "r019",
+          "r020",
+          "r021",
+          "r022",
+          "r023"
+        ],
+        "users": [
+          "u0023",
+          "u0024",
+          "u0025",
+          "u0026",
+          "u0027",
+          "u0028",
+          "u0029",
+          "u002a",
+          "u002b",
+          "u002c",
+          "u002d",
+          "u002e",
+          "u002f",
+          "u002g",
+          "u002h",
+          "u002i",
+          "u002j",
+          "u002k",
+          "u002l",
+          "u002m",
+          "u002n",
+          "u002o",
+          "u002p",
+          "u002q",
+          "u002r"
+        ]
+      }
+    ],
+    "tier": "subset"
+  },
+  "manifest_sha256": "119033a8996858977fcad55fc2a2e2e40aa2252ff0ff211945e3148c028f5b8e",
+  "schema": "bramble-seed-evidence/1",
+  "seed": 20261231,
+  "tier": "subset",
+  "verified": true,
+  "wall_seconds": 0.01
+}

@@ -73,12 +73,44 @@ restart.
 | cutover_barrier | cutover waits for in-flight writes; mark is visible immediately and never lost |
 | rollback_preserves | rollback keeps all records once; legacy can write; re-bridge copies only new |
 | restart_sequence | a restarted gateway continues the durable sequence (no in-memory counter) |
+| ws_append_sync | WebSocket `append` then `sync` returns the record exactly once with an opaque cursor |
+| ws_subscribe_fanout | subscribers receive `msg` frames for appends to their tenant/room in order |
+| ws_reconnect_ack_loss | an append whose ack was lost is replayed with the same `client_msg_id` and dedupes to one `seq` |
+| cutover_300_exactly_once | 300 messages written during a cutover are all read back exactly once |
+| ack_loss_reconnect_sync | a client reconnecting after a lost ack recovers a gap-free, duplicate-free prefix by `sync` |
+| fanout_backpressure | a slow subscriber never blocks a writer; dropped pushes are recoverable by `sync` |
+
+## WebSocket transport and backends
+
+`GET /ws` (gorilla/websocket v1.5.3, vendored) carries the same mailbox
+operations as JSON text frames: `append`, `sync`, `subscribe` from the
+client and `ack`, `msg`, `sync`, `subscribed`, `error` from the server
+(see `docs/PROTOCOL.md`). Each connection owns a bounded outbound queue; a
+slow reader loses pushes for that connection only and recovers by `sync`
+from its last cursor. The HTTP `/op` surface is unchanged. The lease, store
+and event publisher default to file-backed implementations and can be
+switched to Redis (`BRAMBLE_LEASE_BACKEND=redis`), PostgreSQL
+(`BRAMBLE_STORE_BACKEND=postgres`) and NATS JetStream
+(`BRAMBLE_EVENTS=nats`); see `docs/BACKENDS.md`.
+
+## Scale and performance
+
+`environment/seed/seed.py` generates deterministic synthetic history in
+three sizes (`metadata`, `subset`, `full`: 32 tenants, 40,000 users,
+600 rooms, 50 records per user = 2,000,000 records) with a SHA-256 manifest;
+`docs/SCALE.md` records the fixture and `docs/PERF.md` the measured
+checkpoints (see `evidence/scale/` and `evidence/perf/`). The scale
+scenarios (`scale.go`) exercise the three core guarantees at that volume
+without importing the full history into the gateway.
 
 ## Reproducibility
 
-The package is pure Go stdlib. `scripts/grade.py` copies the workspace to a
+The module is vendored (gorilla/websocket v1.5.3, go-redis/v9 v9.7.3,
+pgx/v5 v5.7.1, nats.go v1.37.0) and builds offline with `-mod=vendor`.
+`scripts/grade.py` copies the workspace to a
 temporary directory, applies the selected patch, copies the hidden scenarios
 and grader into the copy, builds both and runs the grader; the temporary
-tree is removed afterwards. The only environment requirements are documented
-in the README. Recorded evidence files were produced by the commands in
+tree is removed afterwards. `docker/` provides a pinned offline image
+(`golang:1.22.9-bookworm`) and a compose file for the three optional
+services. The only environment requirements are documented in the README. Recorded evidence files were produced by the commands in
 `evidence/COMMANDS.md` on 2026-12-31 in the delivered workspace.

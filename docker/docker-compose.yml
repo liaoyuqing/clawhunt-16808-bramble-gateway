@@ -1,0 +1,77 @@
+# Bramble gateway grading services.
+# Run from the repository root, for example:
+#   docker compose -f docker/docker-compose.yml run --rm grader make grade ARM=reference
+# The gateway under test only listens on loopback; postgres, nats and redis are
+# started alongside the grader so the pinned dependency images are exercised
+# on a private network that has no route to the outside.
+name: bramble-grade
+
+services:
+  grader:
+    image: bramble-grade:local
+    build:
+      context: ..
+      dockerfile: docker/gateway.Dockerfile
+    working_dir: /task
+    volumes:
+      - ..:/task
+    environment:
+      GOFLAGS: ${GOFLAGS:--mod=vendor}
+      GOTOOLCHAIN: local
+      GOPROXY: "off"
+      GOSUMDB: "off"
+      PYTHONDONTWRITEBYTECODE: "1"
+      ARM: ${ARM:-reference}
+    command: ["python3", "scripts/grade.py", "--arm", "${ARM:-reference}", "--out", "evidence/docker/compose-${ARM:-reference}.json"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    cpus: 4
+    mem_limit: 6g
+    networks:
+      - bramble-internal
+
+  postgres:
+    image: postgres:16.3
+    environment:
+      POSTGRES_USER: bramble
+      POSTGRES_DB: bramble
+      POSTGRES_HOST_AUTH_METHOD: trust
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bramble -d bramble"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks:
+      - bramble-internal
+
+  nats:
+    image: nats:2.10.14-alpine
+    command: ["-js", "-m", "8222"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://$$(hostname):8222/healthz | grep -q ok"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks:
+      - bramble-internal
+
+  redis:
+    image: redis:7.2.4
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks:
+      - bramble-internal
+
+networks:
+  bramble-internal:
+    name: bramble-grade-internal
+    driver: bridge
+    internal: true

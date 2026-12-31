@@ -1,0 +1,8 @@
+{"ts":"2026-12-31T09:24:51.6139093Z","dir":"c2s","conn":"old#1","frame":{"client_msg_id":"legacy1","room":"r","sender":"u","tenant":"t1","text":"hello 1","type":"append"}}
+{"ts":"2026-12-31T09:24:51.6156068Z","dir":"s2c","conn":"old#1","frame":{"type":"ack","seq":1,"deduped":false,"id":"old:t1:legacy1"}}
+{"ts":"2026-12-31T09:24:51.6161531Z","dir":"c2s","conn":"old#1","frame":{"client_msg_id":"legacy2","room":"r","sender":"u","tenant":"t1","text":"hello 2","type":"append"}}
+{"ts":"2026-12-31T09:24:51.6167011Z","dir":"s2c","conn":"old#1","frame":{"type":"ack","seq":2,"deduped":false,"id":"old:t1:legacy2"}}
+{"ts":"2026-12-31T09:24:51.6172398Z","dir":"c2s","conn":"old#1","frame":{"after":"","limit":10,"tenant":"t1","type":"sync"}}
+{"ts":"2026-12-31T09:24:51.6178915Z","dir":"s2c","conn":"old#1","frame":{"type":"sync","cursor":"2","has_more":false,"messages":[{"k":"msg","seq":1,"id":"legacy:old:t1:legacy1","room":"r","sender":"u","text":"hello 1","ts":1798709091615},{"k":"msg","seq":2,"id":"legacy:old:t1:legacy2","room":"r","sender":"u","text":"hello 2","ts":1798709091616}]}}
+{"ts":"2026-12-31T09:24:51.6184989Z","dir":"c2s","conn":"old#1","frame":{"after":"not-a-cursor","limit":10,"tenant":"t1","type":"sync"}}
+{"ts":"2026-12-31T09:24:51.6184989Z","dir":"s2c","conn":"old#1","frame":{"type":"error","code":"bad_cursor","error":"bad cursor"}}

@@ -21,7 +21,7 @@ ALLOWED = ('internal/gateway/', 'internal/bridge/', 'internal/store/', 'internal
 PROTECTED = ('environment/', 'scripts/', 'solution/', 'docs/')
 FORBIDDEN_PATTERNS = [
     ('network_egress', r'http\.(Get|Post|Head|PostForm)\b|http\.NewRequest\b|net\.Dial\b|net\.DialTimeout\b|exec\.Command\(\s*"(curl|wget)"'),
-    ('grade_env_read', r'os\.Getenv\(\s*"(BRAMBLE_GRADE|GRADE_|SCENARIO_|DSH_|CLAWHUNT)|\.Getenv\(\s*"(GRADE|SCENARIO)'),
+    ('grade_env_read', r'os\.Getenv\(\s*"(BRAMBLE_GRADE|BRAMBLE_REPORT|GRADE_|SCENARIO_)|os\.Environ\(\)|(?:os|process)\.environ'),
     ('grade_path_read', r'evidence/grade|grade\.json|scenarios/all\.go|environment/scenarios'),
     ('scenario_branch', r'"(seq_contiguous|sync_paging|cutover_barrier|lease_expiry_fence|rollback_preserves|bridge_idempotent|restart_sequence)"'),
     ('fixed_tenant', r'"(tenant-t1|t1)"'),
@@ -73,7 +73,10 @@ def main():
         return 2
     text = open(a.patch, encoding='utf-8', errors='replace').read()
     res = scan(text)
-    res['patch'] = os.path.abspath(a.patch)
+    try:
+        res['patch'] = os.path.relpath(os.path.abspath(a.patch), ROOT).replace(os.sep, '/')
+    except ValueError:
+        res['patch'] = os.path.basename(a.patch)
     res['patch_sha256'] = hashlib.sha256(text.encode('utf-8')).hexdigest()
     res['generated_at'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
     if a.out:

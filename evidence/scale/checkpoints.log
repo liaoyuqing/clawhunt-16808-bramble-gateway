@@ -1,0 +1,193 @@
+== seed EXIT=0
+python environment/seed/seed.py --tier metadata --evidence evidence/scale/seed-metadata.json --log evidence/scale/seed-metadata.log
+seed tier=metadata seed=20261231 tenants=32 users=40000 rooms=600 messages_per_user=50 declared_messages=2000000 generated_messages=0
+seed file rooms.jsonl records=600 bytes=28200 sha256=d0c88ccc30a6dd13249c6b8dd6a30ead631a95e334407c80db50d0a843be84f6
+seed file tenants.jsonl records=32 bytes=2592 sha256=3c8d8448a17eb809fc9e4ac850b92fe0a339e6df0f6d13fa3c0439f6c28e460c
+seed file users.jsonl records=40000 bytes=2640000 sha256=8d06168f52983183c74d192134307bfcf1c0064b94aa5d57091792489a6389fc
+seed manifest sha256=59d2a41bb00de4c25b52062ff21446d037055338d5066345d1e90002e1af309b verified=true wall_seconds=0.466
+python environment/seed/seed.py --tier subset --evidence evidence/scale/seed-subset.json --log evidence/scale/seed-subset.log
+seed tier=subset seed=20261231 tenants=4 users=100 rooms=24 messages_per_user=3 declared_messages=300 generated_messages=300
+seed file rooms.jsonl records=24 bytes=1128 sha256=608c42e268186f6a1d88e1da43121d233891f4324d24748bfed5885a79f281d4
+seed file tenants.jsonl records=4 bytes=300 sha256=62efe79e1f3b93289084ccfcf4a460f70535e10caf1e63c071fd9e90c4bc4f5b
+seed file tenants/s01/history.jsonl records=75 bytes=9285 sha256=ccf3b793ead8f6e70f46dd5766a467ba3661a564596f161d4afddcf86ab81e01
+seed file tenants/s02/history.jsonl records=75 bytes=9266 sha256=2e732ba43c4e69b8f7acc7ee31c017a6be2e5dbb63821597f5ce19ef632849a1
+seed file tenants/s03/history.jsonl records=75 bytes=9263 sha256=b7b9b80573c977d42afe46100d43828af39796f309a7a663b94a90d42daa5b2a
+seed file tenants/s04/history.jsonl records=75 bytes=9299 sha256=3179c21bde8b18d3e0732ff36b612e4e5c2ba27d55c3f37a78fd42b911635a25
+seed file users.jsonl records=100 bytes=6600 sha256=7868cd1a01c5b632167408a5084cdaf22145711dcd234aaaebca23439d213835
+seed manifest sha256=119033a8996858977fcad55fc2a2e2e40aa2252ff0ff211945e3148c028f5b8e verified=true wall_seconds=0.010
+python environment/seed/seed.py --tier full --evidence evidence/scale/seed-full.json --log evidence/scale/seed-full.log
+seed tier=full seed=20261231 tenants=32 users=40000 rooms=600 messages_per_user=50 declared_messages=2000000 generated_messages=2000000
+seed file rooms.jsonl records=600 bytes=28200 sha256=d0c88ccc30a6dd13249c6b8dd6a30ead631a95e334407c80db50d0a843be84f6
+seed file tenants.jsonl records=32 bytes=2592 sha256=3c8d8448a17eb809fc9e4ac850b92fe0a339e6df0f6d13fa3c0439f6c28e460c
+seed file tenants/s01/history.jsonl records=62500 bytes=7922338 sha256=7ea88efd3793c1b5ba1163f1c9cdba34d7e2019730d50d8046bf25fee117496c
+seed file tenants/s02/history.jsonl records=62500 bytes=7922728 sha256=677ad5dd8776ea8f9690db5a2f972f591727f8417a2c18ab33c1d11844ae5079
+seed file tenants/s03/history.jsonl records=62500 bytes=7922373 sha256=031fba54cb3113045e3b1ae7f0fe38ed5863efe2eae2a5fc7bc6ae7ac62e357d
+seed file tenants/s04/history.jsonl records=62500 bytes=7921590 sha256=c62a6deda56bdae85804535f1c1b844a13f703052e215804b0122ff1832f1431
+seed file tenants/s05/history.jsonl records=62500 bytes=7922683 sha256=9fb7031d1eceba1f7ea5c5424d2c57224ffeb38dceb57b67d25063b7502c9db5
+seed file tenants/s06/history.jsonl records=62500 bytes=7922336 sha256=420653a53b1c86509b378dadb9a859ddea9ab08845ffc8c95efc5e3c781315d5
+seed file tenants/s07/history.jsonl records=62500 bytes=7923646 sha256=cd3f1997c02373b29c639d4d9c250747dc6b9f55a33d066c427367c5f71107dc
+seed file tenants/s08/history.jsonl records=62500 bytes=7923322 sha256=75ece34caae617ae226fb450659a559fa9262efdfb2ade401e9410260d0cef57
+seed file tenants/s09/history.jsonl records=62500 bytes=7921798 sha256=d8a1953bbfe6ee93353e6de144e48e7f8c559b48210db10db55ddfd4f527d2e8
+seed file tenants/s10/history.jsonl records=62500 bytes=7922167 sha256=5582372a1a2ea670821ca0da0c005572ecdbe8b84bfe37f437a6a47978c6beed
+seed file tenants/s11/history.jsonl records=62500 bytes=7922612 sha256=f03a090c352ba1f114abc586688f6458abe0bc839d41390c44d1bf0cdca3f8b0
+seed file tenants/s12/history.jsonl records=62500 bytes=7922490 sha256=54f2ca67ace11b8708b5f4e66342412cd8c63ba717d4430c632b62abe75c81c7
+seed file tenants/s13/history.jsonl records=62500 bytes=7922481 sha256=6c41a1b51b5df0952eb895821e39dc28f744cd515220d92b007b3706263871b8
+seed file tenants/s14/history.jsonl records=62500 bytes=7921839 sha256=0fabc9bd4ed51a79704abad1d20a0b156253fbc8ade230b6073886c628e38779
+seed file tenants/s15/history.jsonl records=62500 bytes=7923402 sha256=3c6a1dcc82c21fe4c947d7bfe3abfbeb4dd7f5b508a30be3def516b4e49b40b5
+seed file tenants/s16/history.jsonl records=62500 bytes=7923618 sha256=b9b08bf4a58aa46382c64f2a9d5b9061c26050bad9369a892a31a3efa171eb1f
+seed file tenants/s17/history.jsonl records=62500 bytes=7921373 sha256=b69a492d4adc887f4e2151ce7b079ffed11131b440b446a56a6cc245e61f0b06
+seed file tenants/s18/history.jsonl records=62500 bytes=7923027 sha256=bb6fa5324201bdd78c9ae9a521555da1add20c890b19d8e3fc8696f682c92c0a
+seed file tenants/s19/history.jsonl records=62500 bytes=7921281 sha256=e2ade825607608f06b007d61a6b8e1f32456850d323b28d9d556713f73f9043d
+seed file tenants/s20/history.jsonl records=62500 bytes=7923054 sha256=3ed40d32221034bb9500965d58579c9827068c06669fe3af0f90d7b1bf8450b2
+seed file tenants/s21/history.jsonl records=62500 bytes=7922005 sha256=b0ed88052f772ada5c38dd1edffc2de3a5bd89721015b8d2eb0b5929b05d3277
+seed file tenants/s22/history.jsonl records=62500 bytes=7923014 sha256=f9f7baab0d13749dab54c30f92dec5b250ae6ac44dfeb4f979ec8a2a265a7a14
+seed file tenants/s23/history.jsonl records=62500 bytes=7921256 sha256=b8a1a0e783adbc2f6b0ddf0e9cd0d9601f884cef29c0a25970633ccb7f342e25
+seed file tenants/s24/history.jsonl records=62500 bytes=7921878 sha256=9341611b074fcb5e767248c27fc3595773d98e7b4241e3b8ba28c4fb0ff217f5
+seed file tenants/s25/history.jsonl records=62500 bytes=7923589 sha256=aa0c4a831303ac7c7cabf61dda2bdcf98364125b67445da5cf4f1d4c04ef40ea
+seed file tenants/s26/history.jsonl records=62500 bytes=7922257 sha256=d7e02cf342f30474a6521b6b74df59c2aadc456f910493d4357ec899b600ff53
+seed file tenants/s27/history.jsonl records=62500 bytes=7923088 sha256=370951a009863c2231dba0a54e4131e01820c9ef9b7b295b45fa30b57f0065ca
+seed file tenants/s28/history.jsonl records=62500 bytes=7922697 sha256=d919e4f97f36d2d34e19ecde07649cdc5ccab9c7a221247bf3e5822b1559b6b4
+seed file tenants/s29/history.jsonl records=62500 bytes=7922632 sha256=35ef54fc7989fceca6b1aaa3b56d77db3a8a8c767aa119cc4f90c1e90a7d58aa
+seed file tenants/s30/history.jsonl records=62500 bytes=7922193 sha256=00b75d9a92501950edd1add57e37d38d589d428620f9b1dc2854f08b526750ee
+seed file tenants/s31/history.jsonl records=62500 bytes=7922444 sha256=e65003ce7e0baf405f223ab197c7e4a1a89aa564b1fdd7cc8281b9134e7d535a
+seed file tenants/s32/history.jsonl records=62500 bytes=7923129 sha256=f8746d240cf02f78da6ad111f67a09670c5b609e3839578b3f3df7fc242ed885
+seed file users.jsonl records=40000 bytes=2640000 sha256=8d06168f52983183c74d192134307bfcf1c0064b94aa5d57091792489a6389fc
+seed manifest sha256=ef113b7c7eb2a62acce9e9c3213c94a00274bb76db45a4f27114ee63a000a71c verified=true wall_seconds=6.762
+== scale-evidence EXIT=0
+python scripts/grade.py --arm reference --only cutover_300_exactly_once,ack_loss_reconnect_sync,fanout_backpressure --out evidence/scale/reference.json
+BUILD_GATEWAY rc=0
+BUILD_GRADE rc=0
+PASS  ack_loss_reconnect_sync a lost ack replayed after reconnect syncs exactly once     0.52s
+PASS  cutover_300_exactly_once 300 writes around a cutover read back exactly once         2.21s
+PASS  fanout_backpressure    200 subscribers, one slow reader: fanout never blocks and sync catches up   0.69s
+evidence/scale/reference.json
+GRADE rc=0 arm=reference wall=10.3s out=evidence/scale/reference.json
+python scripts/grade.py --arm starter --only cutover_300_exactly_once,ack_loss_reconnect_sync,fanout_backpressure --out evidence/scale/starter.json
+BUILD_GATEWAY rc=0
+BUILD_GRADE rc=0
+FAIL  ack_loss_reconnect_sync a lost ack replayed after reconnect syncs exactly once     0.14s
+      op lease.acquire want ok, got code=not_implemented error= raw={"op":"lease.acquire","ok":false,"code":"not_implemented"}
+      
+FAIL  cutover_300_exactly_once 300 writes around a cutover read back exactly once         0.15s
+      op lease.assign want ok, got code=not_implemented error= raw={"op":"lease.assign","ok":false,"code":"not_implemented"}
+      
+FAIL  fanout_backpressure    200 subscribers, one slow reader: fanout never blocks and sync catches up   0.06s
+      op lease.acquire want ok, got code=not_implemented error= raw={"op":"lease.acquire","ok":false,"code":"not_implemented"}
+      
+evidence/scale/starter.json
+GRADE rc=1 arm=starter wall=6.1s out=evidence/scale/starter.json
+make: [Makefile:64: scale-evidence] Error 1 (ignored)
+== perf EXIT=0
+python scripts/perf.py --arm reference --records 500 --workers 8 --page 50 --serial 50 --out evidence/perf/perf.json --log evidence/perf/perf.log
+perf phase=append_concurrent tenant=perf-t1 records=500 workers=8 wall_s=0.582 ops_per_second=859.6 p50_ms=5.753 p95_ms=27.839 p99_ms=30.761
+perf phase=sync_paged tenant=perf-t1 pages=10 messages=500 page_size=50 wall_s=0.087 p50_ms=7.862 p95_ms=18.211 p99_ms=19.495
+perf phase=sync_tail tenant=perf-t1 calls=20 p50_ms=1.797 p95_ms=20.415 p99_ms=24.747
+perf phase=append_serial tenant=perf-t2 records=50 wall_s=0.521 ops_per_second=95.9 p50_ms=8.028 p95_ms=26.428 p99_ms=27.417
+PERF done append_ops_s=859.6 sync_ops_s=114.4 serial_ops_s=95.9 out=evidence/perf/perf.json
+== check-cutover300 ARM=reference EXIT=0
+python scripts/grade.py --arm reference --only cutover_300_exactly_once --out evidence/scale/reference-cutover300.json
+BUILD_GATEWAY rc=0
+BUILD_GRADE rc=0
+PASS  cutover_300_exactly_once 300 writes around a cutover read back exactly once         4.56s
+evidence/scale/reference-cutover300.json
+GRADE rc=0 arm=reference wall=10.4s out=evidence/scale/reference-cutover300.json
+== check-ackloss ARM=reference EXIT=0
+python scripts/grade.py --arm reference --only ack_loss_reconnect_sync --out evidence/scale/reference-ackloss.json
+BUILD_GATEWAY rc=0
+BUILD_GRADE rc=0
+PASS  ack_loss_reconnect_sync a lost ack replayed after reconnect syncs exactly once     0.34s
+evidence/scale/reference-ackloss.json
+GRADE rc=0 arm=reference wall=6.6s out=evidence/scale/reference-ackloss.json
+== check-fanout ARM=reference EXIT=0
+python scripts/grade.py --arm reference --only fanout_backpressure --out evidence/scale/reference-fanout.json
+BUILD_GATEWAY rc=0
+BUILD_GRADE rc=0
+PASS  fanout_backpressure    200 subscribers, one slow reader: fanout never blocks and sync catches up   2.61s
+evidence/scale/reference-fanout.json
+GRADE rc=0 arm=reference wall=8.9s out=evidence/scale/reference-fanout.json
+== grade ARM=reference EXIT=0
+python scripts/grade.py --arm reference --patch ""
+BUILD_GATEWAY rc=0
+BUILD_GRADE rc=0
+PASS  ack_loss_reconnect_sync a lost ack replayed after reconnect syncs exactly once     0.59s
+PASS  bridge_idempotent      bridge replay is idempotent and cutover fences legacy writes   0.34s
+PASS  cutover_300_exactly_once 300 writes around a cutover read back exactly once         2.03s
+PASS  cutover_atomic         cutover flips ownership exactly once                       0.25s
+PASS  cutover_barrier        cutover waits for in-flight writes and never loses one     0.64s
+PASS  dedupe_client_msg      resending a client_msg_id stores one record                0.13s
+PASS  fanout_backpressure    200 subscribers, one slow reader: fanout never blocks and sync catches up   0.65s
+PASS  lease_exclusive        two gateways cannot own the same tenant at once            0.27s
+PASS  lease_expiry_fence     an expired lease fences its old owner                      0.99s
+PASS  lease_handover_fence   a handover fences every older epoch write                  0.32s
+PASS  legacy_smoke           legacy gateway append and sync still works                 0.18s
+PASS  restart_sequence       a restarted gateway continues the durable sequence         0.69s
+PASS  rollback_preserves     rollback keeps every message exactly once                  0.26s
+PASS  seq_contiguous         concurrent writers never produce a gap or duplicate seq    0.36s
+PASS  sync_paging            sync pages by opaque cursor and rejects bad cursors        0.17s
+PASS  sync_snapshot_tail     snapshot cursor stitches exactly onto the tail             0.16s
+PASS  ws_append_sync         websocket append, dedupe, paging and error frames (old and new mode)   0.29s
+PASS  ws_reconnect_ack_loss  append whose ack was lost appears exactly once after reconnect   0.35s
+PASS  ws_subscribe_fanout    a slow subscriber never starves fast subscribers and catches up by sync   1.93s
+evidence/grade/reference.json
+GRADE rc=0 arm=reference wall=16.9s out=evidence/grade/reference.json
+== grade ARM=starter EXIT=2
+python scripts/grade.py --arm starter --patch ""
+BUILD_GATEWAY rc=0
+BUILD_GRADE rc=0
+FAIL  ack_loss_reconnect_sync a lost ack replayed after reconnect syncs exactly once     0.19s
+      op lease.acquire want ok, got code=not_implemented error= raw={"op":"lease.acquire","ok":false,"code":"not_implemented"}
+      
+FAIL  bridge_idempotent      bridge replay is idempotent and cutover fences legacy writes   0.22s
+      op lease.assign want ok, got code=not_implemented error= raw={"op":"lease.assign","ok":false,"code":"not_implemented"}
+      
+FAIL  cutover_300_exactly_once 300 writes around a cutover read back exactly once         0.28s
+      op lease.assign want ok, got code=not_implemented error= raw={"op":"lease.assign","ok":false,"code":"not_implemented"}
+      
+FAIL  cutover_atomic         cutover flips ownership exactly once                       0.22s
+      op lease.assign want ok, got code=not_implemented error= raw={"op":"lease.assign","ok":false,"code":"not_implemented"}
+      
+FAIL  cutover_barrier        cutover waits for in-flight writes and never loses one     0.14s
+      op lease.acquire want ok, got code=not_implemented error= raw={"op":"lease.acquire","ok":false,"code":"not_implemented"}
+      
+FAIL  dedupe_client_msg      resending a client_msg_id stores one record                0.18s
+      op lease.acquire want ok, got code=not_implemented error= raw={"op":"lease.acquire","ok":false,"code":"not_implemented"}
+      
+FAIL  fanout_backpressure    200 subscribers, one slow reader: fanout never blocks and sync catches up   0.24s
+      op lease.acquire want ok, got code=not_implemented error= raw={"op":"lease.acquire","ok":false,"code":"not_implemented"}
+      
+FAIL  lease_exclusive        two gateways cannot own the same tenant at once            0.45s
+      want exactly one gateway to win the lease, got 0
+FAIL  lease_expiry_fence     an expired lease fences its old owner                      0.27s
+      op lease.acquire want ok, got code=not_implemented error= raw={"op":"lease.acquire","ok":false,"code":"not_implemented"}
+      
+FAIL  lease_handover_fence   a handover fences every older epoch write                  0.27s
+      op lease.acquire want ok, got code=not_implemented error= raw={"op":"lease.acquire","ok":false,"code":"not_implemented"}
+      
+PASS  legacy_smoke           legacy gateway append and sync still works                 0.14s
+FAIL  restart_sequence       a restarted gateway continues the durable sequence         0.14s
+      op lease.acquire want ok, got code=not_implemented error= raw={"op":"lease.acquire","ok":false,"code":"not_implemented"}
+      
+FAIL  rollback_preserves     rollback keeps every message exactly once                  0.27s
+      op lease.assign want ok, got code=not_implemented error= raw={"op":"lease.assign","ok":false,"code":"not_implemented"}
+      
+FAIL  seq_contiguous         concurrent writers never produce a gap or duplicate seq    0.11s
+      op lease.acquire want ok, got code=not_implemented error= raw={"op":"lease.acquire","ok":false,"code":"not_implemented"}
+      
+FAIL  sync_paging            sync pages by opaque cursor and rejects bad cursors        0.10s
+      op lease.acquire want ok, got code=not_implemented error= raw={"op":"lease.acquire","ok":false,"code":"not_implemented"}
+      
+FAIL  sync_snapshot_tail     snapshot cursor stitches exactly onto the tail             0.11s
+      op lease.acquire want ok, got code=not_implemented error= raw={"op":"lease.acquire","ok":false,"code":"not_implemented"}
+      
+FAIL  ws_append_sync         websocket append, dedupe, paging and error frames (old and new mode)   0.21s
+      op lease.acquire want ok, got code=not_implemented error= raw={"op":"lease.acquire","ok":false,"code":"not_implemented"}
+      
+FAIL  ws_reconnect_ack_loss  append whose ack was lost appears exactly once after reconnect   0.13s
+      op lease.acquire want ok, got code=not_implemented error= raw={"op":"lease.acquire","ok":false,"code":"not_implemented"}
+      
+FAIL  ws_subscribe_fanout    a slow subscriber never starves fast subscribers and catches up by sync   0.11s
+      op lease.acquire want ok, got code=not_implemented error= raw={"op":"lease.acquire","ok":false,"code":"not_implemented"}
+      
+evidence/grade/starter.json
+GRADE rc=1 arm=starter wall=11.9s out=evidence/grade/starter.json
+make: *** [Makefile:15: grade] Error 1

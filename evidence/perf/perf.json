@@ -1,0 +1,56 @@
+{
+  "schema": "bramble-perf-report/1",
+  "generated_at": "2026-12-31T09:17:54Z",
+  "arm": "reference",
+  "phases": {
+    "append_concurrent": {
+      "count": 500,
+      "min_ms": 2.247,
+      "p50_ms": 5.753,
+      "p95_ms": 27.839,
+      "p99_ms": 30.761,
+      "max_ms": 33.588,
+      "mean_ms": 9.13,
+      "wall_seconds": 0.582,
+      "ops_per_second": 859.6,
+      "workers": 8,
+      "records": 500
+    },
+    "sync_paged": {
+      "count": 10,
+      "min_ms": 1.547,
+      "p50_ms": 7.862,
+      "p95_ms": 18.211,
+      "p99_ms": 19.495,
+      "max_ms": 19.816,
+      "mean_ms": 8.735,
+      "pages": 10,
+      "messages": 500,
+      "page_size": 50,
+      "wall_seconds": 0.087,
+      "ops_per_second": 114.4
+    },
+    "sync_tail": {
+      "count": 20,
+      "min_ms": 1.18,
+      "p50_ms": 1.797,
+      "p95_ms": 20.415,
+      "p99_ms": 24.747,
+      "max_ms": 25.83,
+      "mean_ms": 7.692
+    },
+    "append_serial": {
+      "count": 50,
+      "min_ms": 1.462,
+      "p50_ms": 8.028,
+      "p95_ms": 26.428,
+      "p99_ms": 27.417,
+      "max_ms": 27.457,
+      "mean_ms": 10.424,
+      "wall_seconds": 0.521,
+      "ops_per_second": 95.9,
+      "records": 50
+    }
+  },
+  "passed": true
+}

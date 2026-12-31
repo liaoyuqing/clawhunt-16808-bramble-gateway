@@ -1,5 +1,5 @@
-diff --git a/cmd/gateway/main.go b/b/cmd/gateway/main.go
-index 41290c5..3c3c982 100644
+diff --git a/cmd/gateway/main.go b/cmd/gateway/main.go
+index 106764f..ed11746 100644
 --- a/cmd/gateway/main.go
 +++ b/cmd/gateway/main.go
 @@ -21,9 +21,9 @@ func main() {
@@ -10,10 +10,10 @@ index 41290c5..3c3c982 100644
  	flag.StringVar(&cfg.Mode, "mode", "new", "gateway role: old or new")
  	flag.StringVar(&addr, "addr", loopbackAddr(), "listen address")
 -	flag.IntVar(&cfg.WriteDelayMS, "write-delay-ms", 0, "artificial delay per durable write (test hook)")
+ 	flag.StringVar(&cfg.FrameLog, "frame-log", "", "append every WebSocket frame as JSONL to this file (empty disables)")
  	flag.Parse()
  	srv, err := gateway.New(cfg)
- 	if err != nil {
-diff --git a/internal/bridge/bridge.go b/b/internal/bridge/bridge.go
+diff --git a/internal/bridge/bridge.go b/internal/bridge/bridge.go
 index b14b843..ca192d1 100644
 --- a/internal/bridge/bridge.go
 +++ b/internal/bridge/bridge.go
@@ -113,11 +113,107 @@ index b14b843..ca192d1 100644
 +	_, err := b.Store.CommitCutover(tenant, epoch)
 +	return err
  }
-diff --git a/internal/gateway/gateway.go b/b/internal/gateway/gateway.go
-index a2cc68f..06da14b 100644
+diff --git a/internal/gateway/events.go b/internal/gateway/events.go
+new file mode 100644
+index 0000000..b01da45
+--- /dev/null
++++ b/internal/gateway/events.go
+@@ -0,0 +1,90 @@
++// NATS JetStream publisher for the gateway events stream.
++//
++// Every record that is durably stored (and was not a deduplicated resend) is
++// published to the BRAMBLE_EVENTS stream keyed by its client message id. The
++// stream keeps a dedupe window so a retried publish with the same Nats-Msg-Id
++// is collapsed by JetStream itself.
++package gateway
++
++import (
++	"context"
++	"encoding/json"
++	"fmt"
++	"time"
++
++	"github.com/nats-io/nats.go"
++	"github.com/nats-io/nats.go/jetstream"
++
++	"bramble-gateway/internal/mailbox"
++)
++
++type eventPublisher struct {
++	nc     *nats.Conn
++	js     jetstream.JetStream
++	stream string
++	subject string
++}
++
++type eventEnvelope struct {
++	Tenant      string `json:"tenant"`
++	Seq         int64  `json:"seq"`
++	ID          string `json:"id"`
++	Room        string `json:"room"`
++	Sender      string `json:"sender"`
++	Text        string `json:"text"`
++	TS          int64  `json:"ts"`
++	ClientMsgID string `json:"client_msg_id"`
++}
++
++func openEvents(url, stream string) (*eventPublisher, error) {
++	if url == "" {
++		return nil, fmt.Errorf("events: nats url is empty")
++	}
++	if stream == "" {
++		stream = "BRAMBLE_EVENTS"
++	}
++	nc, err := nats.Connect(url, nats.Timeout(5*time.Second), nats.MaxReconnects(3))
++	if err != nil {
++		return nil, err
++	}
++	js, err := jetstream.New(nc)
++	if err != nil {
++		nc.Close()
++		return nil, err
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	defer cancel()
++	if _, err := js.Stream(ctx, stream); err != nil {
++		if _, cerr := js.CreateStream(ctx, jetstream.StreamConfig{
++			Name:       stream,
++			Subjects:   []string{stream + ".>"},
++			Storage:    jetstream.FileStorage,
++			Duplicates: 2 * time.Minute,
++		}); cerr != nil {
++			nc.Close()
++			return nil, cerr
++		}
++	}
++	return &eventPublisher{nc: nc, js: js, stream: stream, subject: stream + ".msg"}, nil
++}
++
++func (p *eventPublisher) publish(tenant string, rec mailbox.Record) error {
++	if p == nil {
++		return nil
++	}
++	env := eventEnvelope{Tenant: tenant, Seq: rec.Seq, ID: rec.ID, Room: rec.Room, Sender: rec.Sender, Text: rec.Text, TS: rec.TS, ClientMsgID: rec.ID}
++	b, err := json.Marshal(env)
++	if err != nil {
++		return err
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	defer cancel()
++	_, err = p.js.Publish(ctx, p.subject, b, jetstream.WithMsgID(rec.ID))
++	return err
++}
++
++func (p *eventPublisher) close() {
++	if p != nil && p.nc != nil {
++		p.nc.Close()
++	}
++}
+diff --git a/internal/gateway/gateway.go b/internal/gateway/gateway.go
+index 3ed699e..cc3ad05 100644
 --- a/internal/gateway/gateway.go
 +++ b/internal/gateway/gateway.go
-@@ -1,33 +1,60 @@
+@@ -1,36 +1,63 @@
 -// Package gateway is the gateway process skeleton handed to candidates.
 +// Package gateway is the gateway process for the Bramble messaging stack.
  //
@@ -139,8 +235,9 @@ index a2cc68f..06da14b 100644
  	"net/http"
 +	"os"
 +	"path/filepath"
-+	"sync"
-+	"sync/atomic"
++	"strings"
+ 	"sync"
+ 	"sync/atomic"
  	"time"
  
 +	"bramble-gateway/internal/bridge"
@@ -168,6 +265,7 @@ index a2cc68f..06da14b 100644
 +	Mode       string
 +	BridgeDown bool
  	WriteDelayMS int
+ 	FrameLog     string
  }
  
 +type gwServer struct {
@@ -176,6 +274,7 @@ index a2cc68f..06da14b 100644
 +	st     *store.Store
 +	br     *bridge.Bridge
 +	lg     *legacy.Logger
++	srv    *Server
 +
 +	mu       sync.Mutex
 +	cutovers map[string]int64
@@ -190,7 +289,7 @@ index a2cc68f..06da14b 100644
  type Op struct {
  	Op          string `json:"op"`
  	Tenant      string `json:"tenant,omitempty"`
-@@ -44,63 +71,96 @@ type Op struct {
+@@ -47,40 +74,90 @@ type Op struct {
  }
  
  type Result struct {
@@ -238,6 +337,13 @@ index a2cc68f..06da14b 100644
 +	s   *gwServer
 +	readyAddr string
  	srv *http.Server
+-	fl  *frameLog
+ 
++	fl      *frameLog
+ 	wsMu    sync.Mutex
+ 	wsConns map[*wsConn]struct{}
+ 	wsSeq   atomic.Int64
++	events  *eventPublisher
  }
  
 +// New opens the gateway's state. Reference implementation.
@@ -252,25 +358,55 @@ index a2cc68f..06da14b 100644
 +	if cfg.Mode == "" {
 +		cfg.Mode = "new"
 +	}
-+	ls, err := lease.Open(cfg.LeaseDir)
- 	if err != nil {
- 		return nil, err
- 	}
-+	st, err := store.Open(cfg.DataDir, true)
++	var ls *lease.Store
++	var err error
++	if strings.EqualFold(os.Getenv("BRAMBLE_LEASE_BACKEND"), "redis") {
++		ls, err = lease.OpenRedis(os.Getenv("BRAMBLE_REDIS_ADDR"), cfg.LeaseDir)
++	} else {
++		ls, err = lease.Open(cfg.LeaseDir)
++	}
 +	if err != nil {
 +		return nil, err
 +	}
++	var st *store.Store
++	if strings.EqualFold(os.Getenv("BRAMBLE_STORE_BACKEND"), "postgres") {
++		st, err = store.OpenPostgres(os.Getenv("BRAMBLE_PG_DSN"), cfg.DataDir)
++	} else {
++		st, err = store.Open(cfg.DataDir, true)
++	}
+ 	if err != nil {
+ 		return nil, err
+ 	}
 +	if cfg.WriteDelayMS > 0 {
 +		st.SetWriteDelay(time.Duration(cfg.WriteDelayMS) * time.Millisecond)
++	}
++	var events *eventPublisher
++	if strings.EqualFold(os.Getenv("BRAMBLE_EVENTS"), "nats") {
++		events, err = openEvents(os.Getenv("BRAMBLE_NATS_URL"), os.Getenv("BRAMBLE_NATS_STREAM"))
++		if err != nil {
++			return nil, err
++		}
++		// Publish after commit; a publish failure is logged and does not undo
++		// the durable record (the stream can be replayed from the mailbox id).
++		st.SetOnAppend(func(tenant string, rec mailbox.Record) {
++			if perr := events.publish(tenant, rec); perr != nil {
++				log.Printf("events: publish tenant=%s seq=%d: %v", tenant, rec.Seq, perr)
++			}
++		})
 +	}
 +	br := bridge.New(st, cfg.BridgeDir)
  	lg, err := legacy.Open(cfg.LegacyDir)
  	if err != nil {
  		return nil, err
+@@ -89,31 +166,42 @@ func New(cfg Config) (*Server, error) {
+ 	if err != nil {
+ 		return nil, err
  	}
--	return &Server{cfg: cfg, st: st, lg: lg}, nil
+-	return &Server{cfg: cfg, st: st, lg: lg, fl: fl, wsConns: map[*wsConn]struct{}{}}, nil
 +	s := &gwServer{cfg: cfg, leases: ls, st: st, br: br, lg: lg, cutovers: map[string]int64{}}
-+	return &Server{cfg: cfg, s: s}, nil
++	srv := &Server{cfg: cfg, s: s, fl: fl, wsConns: map[*wsConn]struct{}{}, events: events}
++	s.srv = srv
++	return srv, nil
 +}
 +
 +func (g *gwServer) lgFind(tenant, clientMsgID string) (int64, bool) {
@@ -300,6 +436,7 @@ index a2cc68f..06da14b 100644
 -	})
 +	mux.HandleFunc("/op", srv.s.handleOp)
 +	mux.HandleFunc("/metrics", srv.s.handleMetrics)
+ 	mux.HandleFunc("/ws", srv.handleWS)
  	return mux
  }
  
@@ -313,7 +450,7 @@ index a2cc68f..06da14b 100644
  	if ready != nil {
  		ready(ln.Addr().String())
  	}
-@@ -115,24 +175,184 @@ func (srv *Server) Shutdown() {
+@@ -128,24 +216,184 @@ func (srv *Server) Shutdown() {
  	}
  }
  
@@ -468,7 +605,7 @@ index a2cc68f..06da14b 100644
 -			return Result{Op: op.Op, OK: true}
 +			g.Appended.Add(1)
 +			return res
-+		}
+ 		}
 +		if op.Epoch < g.st.CurrentEpoch(op.Tenant) {
 +			g.Fenced.Add(1)
 +			return Result{Op: op.Op, OK: false, Code: "fenced", Error: "epoch below committed cutover"}
@@ -489,7 +626,7 @@ index a2cc68f..06da14b 100644
 +			g.Deduped.Add(1)
 +		} else {
 +			g.Appended.Add(1)
- 		}
++		}
 +		res.Seq, res.Deduped, res.ID = rec.Seq, deduped, rec.ID
 +		return res
 +	case "mail.snapshot":
@@ -507,7 +644,7 @@ index a2cc68f..06da14b 100644
  			if err != nil {
  				return Result{Op: op.Op, OK: false, Code: "error", Error: err.Error()}
  			}
-@@ -147,8 +367,125 @@ func (srv *Server) Dispatch(op Op) Result {
+@@ -160,8 +408,125 @@ func (srv *Server) Dispatch(op Op) Result {
  					break
  				}
  			}
@@ -529,7 +666,7 @@ index a2cc68f..06da14b 100644
 +		err := g.lg.Append(op.Tenant, legacy.Record{ID: op.MsgID, Room: op.Room, Sender: op.Sender, Text: op.Text, TS: time.Now().UnixMilli()})
 +		if err != nil {
 +			return Result{Op: op.Op, OK: false, Code: "error", Error: err.Error()}
-+		}
+ 		}
 +		g.Appended.Add(1)
 +		return res
 +	case "bridge.start":
@@ -547,9 +684,10 @@ index a2cc68f..06da14b 100644
 +		return g.cutover(op)
 +	case "rollback":
 +		return g.rollback(op)
-+	}
+ 	}
+-	return Result{Op: op.Op, OK: false, Code: "not_implemented"}
 +	return Result{Op: op.Op, OK: false, Code: "unknown_op"}
-+}
+ }
 +
 +func (g *gwServer) cutover(op Op) Result {
 +	if op.Epoch <= 0 {
@@ -562,12 +700,9 @@ index a2cc68f..06da14b 100644
 +		mark := l.Epoch
 +		if st, err := readCutoverMark(filepath.Join(g.cfg.DataDir, op.Tenant, "epoch.json")); err == nil {
 +			mark = st.Mark
- 		}
++		}
 +		return Result{Op: op.Op, OK: true, Owner: l.Owner, Epoch: l.Epoch, Mark: mark}
- 	}
--	return Result{Op: op.Op, OK: false, Code: "not_implemented"}
--}
-\ No newline at end of file
++	}
 +	g.mu.Unlock()
 +
 +	if g.cfg.BridgeDown {
@@ -637,11 +772,243 @@ index a2cc68f..06da14b 100644
 +
 +var _ = log.Printf
 +var _ = os.Getenv
-diff --git a/internal/lease/lease.go b/b/internal/lease/lease.go
-index 02f19aa..58521da 100644
+diff --git a/internal/gateway/ws.go b/internal/gateway/ws.go
+index a3b073d..df33a75 100644
+--- a/internal/gateway/ws.go
++++ b/internal/gateway/ws.go
+@@ -1,12 +1,13 @@
+-// WebSocket channel of the gateway.
++// WebSocket channel of the gateway (reference implementation).
+ //
+-// Mode "old" serves the legacy log over /ws: append, sync and subscribe work
+-// against the per-tenant legacy JSONL log. Mode "new" is the partitioned
+-// channel to be built; the starter answers not_implemented for every frame.
++// One JSON text frame per WebSocket message. Mode "old" serves the legacy log;
++// mode "new" serves the partitioned mailbox with the same lease/epoch fence as
++// the HTTP /op surface and fans new records out to subscribers.
+ package gateway
+ 
+ import (
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"net/http"
+ 	"strconv"
+@@ -17,6 +18,7 @@ import (
+ 
+ 	"bramble-gateway/internal/legacy"
+ 	"bramble-gateway/internal/mailbox"
++	"bramble-gateway/internal/store"
+ )
+ 
+ const wsSendBuffer = 8
+@@ -76,6 +78,9 @@ var wsUpgrader = websocket.Upgrader{
+ 	CheckOrigin:     func(r *http.Request) bool { return true },
+ }
+ 
++// wsConn is one WebSocket connection. Every connection owns a bounded outgoing
++// queue and a dedicated writer goroutine, so one slow subscriber can never
++// block another subscriber or the appending goroutine.
+ type wsConn struct {
+ 	srv       *Server
+ 	id        string
+@@ -148,7 +153,8 @@ func (conn *wsConn) send(v any) bool {
+ }
+ 
+ // push queues a fanout frame without blocking; a full buffer means the
+-// subscriber is slow, so this frame is dropped and can be refetched by sync.
++// subscriber is slow, so this frame is dropped for this connection only and
++// the subscriber can refetch it by cursor with a sync frame.
+ func (conn *wsConn) push(raw []byte) bool {
+ 	select {
+ 	case conn.out <- raw:
+@@ -184,17 +190,133 @@ func (srv *Server) wsHandle(conn *wsConn, raw []byte) {
+ 		conn.send(errFrame{Type: "error", Code: "bad_request", Error: err.Error()})
+ 		return
+ 	}
+-	if srv.cfg.Mode != "old" {
+-		conn.send(errFrame{Type: "error", Code: "not_implemented", Error: "the partitioned websocket channel is not implemented"})
++	if srv.cfg.Mode == "old" {
++		srv.wsLegacyHandle(conn, &in)
+ 		return
+ 	}
+ 	switch in.Type {
+ 	case "append":
+-		srv.wsLegacyAppend(conn, &in)
++		srv.wsNewAppend(conn, &in)
+ 	case "sync":
+-		srv.wsLegacySync(conn, &in)
++		srv.wsNewSync(conn, &in)
+ 	case "subscribe":
+-		srv.wsLegacySubscribe(conn, &in)
++		srv.wsNewSubscribe(conn, &in)
++	default:
++		conn.send(errFrame{Type: "error", Code: "bad_request", Error: "unknown frame type"})
++	}
++}
++
++// ---------- mode "new" ----------
++
++func (srv *Server) wsNewAppend(conn *wsConn, in *wsIn) {
++	if in.Tenant == "" || in.ClientMsgID == "" {
++		conn.send(errFrame{Type: "error", Code: "bad_request", Error: "tenant and client_msg_id are required"})
++		return
++	}
++	g := srv.s
++	if in.Epoch < g.st.CurrentEpoch(in.Tenant) {
++		g.Fenced.Add(1)
++		conn.send(errFrame{Type: "error", Code: "fenced", Error: "epoch below committed cutover"})
++		return
++	}
++	if !g.leases.Check(in.Tenant, g.cfg.Name, in.Epoch) {
++		conn.send(errFrame{Type: "error", Code: "not_owner", Error: "not lease owner"})
++		return
++	}
++	key := "c:" + in.Tenant + ":" + in.ClientMsgID
++	rec, deduped, err := g.st.Append(in.Tenant, key, in.Room, in.Sender, in.Text, time.Now().UnixMilli(), in.Epoch)
++	if err != nil {
++		if errors.Is(err, store.ErrFenced) {
++			g.Fenced.Add(1)
++			conn.send(errFrame{Type: "error", Code: "fenced", Error: err.Error()})
++			return
++		}
++		conn.send(errFrame{Type: "error", Code: "internal", Error: err.Error()})
++		return
++	}
++	if deduped {
++		g.Deduped.Add(1)
++	} else {
++		g.Appended.Add(1)
++	}
++	conn.send(ackFrame{Type: "ack", Seq: rec.Seq, Deduped: deduped, ID: rec.ID})
++	if !deduped {
++		g.fanout(in.Tenant, rec)
++	}
++}
++
++func (srv *Server) wsNewSync(conn *wsConn, in *wsIn) {
++	if in.Tenant == "" {
++		conn.send(errFrame{Type: "error", Code: "bad_request", Error: "tenant is required"})
++		return
++	}
++	page, cursor, hasMore, err := srv.s.st.Sync(in.Tenant, in.After, in.Limit)
++	if err != nil {
++		code := "internal"
++		if errors.Is(err, store.ErrBadCursor) {
++			code = "bad_cursor"
++		}
++		conn.send(errFrame{Type: "error", Code: code, Error: err.Error()})
++		return
++	}
++	if page == nil {
++		page = []mailbox.Record{}
++	}
++	conn.send(syncFrame{Type: "sync", Cursor: cursor, HasMore: hasMore, Messages: page})
++}
++
++func (srv *Server) wsNewSubscribe(conn *wsConn, in *wsIn) {
++	if in.Tenant == "" {
++		conn.send(errFrame{Type: "error", Code: "bad_request", Error: "tenant is required"})
++		return
++	}
++	conn.mu.Lock()
++	conn.tenant, conn.room, conn.sub = in.Tenant, in.Room, true
++	conn.mu.Unlock()
++	_, cursor, err := srv.s.st.Snapshot(in.Tenant)
++	if err != nil {
++		conn.send(errFrame{Type: "error", Code: "internal", Error: err.Error()})
++		return
++	}
++	conn.send(subFrame{Type: "subscribed", Tenant: in.Tenant, Room: in.Room, Cursor: cursor})
++}
++
++// fanout delivers one newly stored record to every subscriber of the tenant.
++// Delivery is best effort per connection: a subscriber whose bounded queue is
++// full loses that frame (the record is already durable and refetchable by
++// cursor), and the caller is never blocked.
++func (g *gwServer) fanout(tenant string, rec mailbox.Record) {
++	m := msgFrame{Type: "msg", Seq: rec.Seq, ID: rec.ID, Room: rec.Room, Sender: rec.Sender, Text: rec.Text, TS: rec.TS}
++	raw, err := json.Marshal(m)
++	if err != nil {
++		return
++	}
++	g.srv.wsMu.Lock()
++	conns := make([]*wsConn, 0, len(g.srv.wsConns))
++	for conn := range g.srv.wsConns {
++		conns = append(conns, conn)
++	}
++	g.srv.wsMu.Unlock()
++	for _, conn := range conns {
++		conn.mu.Lock()
++		ok := conn.sub && conn.tenant == tenant && (conn.room == "" || conn.room == rec.Room)
++		conn.mu.Unlock()
++		if ok {
++			conn.push(raw)
++		}
++	}
++}
++
++// ---------- mode "old" ----------
++
++func (srv *Server) wsLegacyHandle(conn *wsConn, in *wsIn) {
++	switch in.Type {
++	case "append":
++		srv.wsLegacyAppend(conn, in)
++	case "sync":
++		srv.wsLegacySync(conn, in)
++	case "subscribe":
++		srv.wsLegacySubscribe(conn, in)
+ 	default:
+ 		conn.send(errFrame{Type: "error", Code: "bad_request", Error: "unknown frame type"})
+ 	}
+@@ -206,7 +328,7 @@ func (srv *Server) wsLegacyAppend(conn *wsConn, in *wsIn) {
+ 		return
+ 	}
+ 	id := "old:" + in.Tenant + ":" + in.ClientMsgID
+-	recs, err := srv.lg.Read(in.Tenant)
++	recs, err := srv.s.lg.Read(in.Tenant)
+ 	if err != nil {
+ 		conn.send(errFrame{Type: "error", Code: "error", Error: err.Error()})
+ 		return
+@@ -218,7 +340,7 @@ func (srv *Server) wsLegacyAppend(conn *wsConn, in *wsIn) {
+ 		}
+ 	}
+ 	ts := time.Now().UnixMilli()
+-	if err := srv.lg.Append(in.Tenant, legacy.Record{ID: id, Room: in.Room, Sender: in.Sender, Text: in.Text, TS: ts}); err != nil {
++	if err := srv.s.lg.Append(in.Tenant, legacy.Record{ID: id, Room: in.Room, Sender: in.Sender, Text: in.Text, TS: ts}); err != nil {
+ 		conn.send(errFrame{Type: "error", Code: "error", Error: err.Error()})
+ 		return
+ 	}
+@@ -253,7 +375,7 @@ func (srv *Server) wsLegacySync(conn *wsConn, in *wsIn) {
+ 		conn.send(errFrame{Type: "error", Code: "bad_request", Error: "tenant is required"})
+ 		return
+ 	}
+-	recs, err := srv.lg.Read(in.Tenant)
++	recs, err := srv.s.lg.Read(in.Tenant)
+ 	if err != nil {
+ 		conn.send(errFrame{Type: "error", Code: "error", Error: err.Error()})
+ 		return
+@@ -288,7 +410,7 @@ func (srv *Server) wsLegacySubscribe(conn *wsConn, in *wsIn) {
+ 		conn.send(errFrame{Type: "error", Code: "bad_request", Error: "tenant is required"})
+ 		return
+ 	}
+-	recs, err := srv.lg.Read(in.Tenant)
++	recs, err := srv.s.lg.Read(in.Tenant)
+ 	if err != nil {
+ 		conn.send(errFrame{Type: "error", Code: "error", Error: err.Error()})
+ 		return
+@@ -297,4 +419,4 @@ func (srv *Server) wsLegacySubscribe(conn *wsConn, in *wsIn) {
+ 	conn.tenant, conn.room, conn.sub = in.Tenant, in.Room, true
+ 	conn.mu.Unlock()
+ 	conn.send(subFrame{Type: "subscribed", Tenant: in.Tenant, Room: in.Room, Cursor: strconv.Itoa(len(recs))})
+-}
++}
+\ No newline at end of file
+diff --git a/internal/lease/lease.go b/internal/lease/lease.go
+index 02f19aa..1854f5c 100644
 --- a/internal/lease/lease.go
 +++ b/internal/lease/lease.go
-@@ -1,6 +1,182 @@
+@@ -1,6 +1,344 @@
 -// Package lease is the gateway shard lease table skeleton.
 +// Package lease implements the gateway shard lease table.
 +//
@@ -655,12 +1022,17 @@ index 02f19aa..58521da 100644
  
 -import "errors"
 +import (
++	"context"
++	"crypto/sha1"
 +	"encoding/json"
++	"encoding/hex"
 +	"errors"
 +	"os"
 +	"path/filepath"
 +	"sync"
 +	"time"
++
++	"github.com/redis/go-redis/v9"
 +)
  
  var ErrNotOwner = errors.New("not lease owner")
@@ -682,6 +1054,10 @@ index 02f19aa..58521da 100644
 +	path string
 +	lock string
 +	Now  func() time.Time
++
++	// rdb is set when the table is backed by Redis instead of the local files.
++	rdb *redis.Client
++	ns  string
 +}
 +
 +func Open(dir string) (*Store, error) {
@@ -689,6 +1065,103 @@ index 02f19aa..58521da 100644
 +		return nil, err
 +	}
 +	return &Store{dir: dir, path: filepath.Join(dir, "leases.json"), lock: filepath.Join(dir, "leases.lock"), Now: time.Now}, nil
++}
++
++// OpenRedis opens the same lease table in Redis. Every key is namespaced by a
++// hash of dir so independent runs that share one Redis server stay isolated,
++// while the gateways of one run (which share -lease-dir) see the same table.
++// A lease is a JSON string with a Redis TTL (SET NX PX semantics); the epoch
++// counter is a separate INCR key so it stays monotonic after the lease key
++// expires. All compare-and-swap transitions run as Lua scripts.
++func OpenRedis(addr, dir string) (*Store, error) {
++	if addr == "" {
++		return nil, errors.New("lease: redis address is empty")
++	}
++	rdb := redis.NewClient(&redis.Options{Addr: addr})
++	if err := rdb.Ping(context.Background()).Err(); err != nil {
++		return nil, err
++	}
++	return &Store{rdb: rdb, ns: Namespace(dir), Now: time.Now}, nil
++}
++
++// Namespace returns the short isolation prefix derived from a local state
++// directory. Two runs using different directories never share rows or keys.
++func Namespace(dir string) string {
++	abs, err := filepath.Abs(dir)
++	if err != nil {
++		abs = dir
++	}
++	sum := sha1.Sum([]byte(filepath.Clean(abs)))
++	return hex.EncodeToString(sum[:])[:12]
++}
++
++func (s *Store) leaseKey(tenant string) string { return "bramble:lease:" + s.ns + ":" + tenant }
++func (s *Store) epochKey(tenant string) string { return "bramble:lease-epoch:" + s.ns + ":" + tenant }
++
++var redisAcquire = redis.NewScript(`
++local cur = redis.call('GET', KEYS[1])
++local now = tonumber(ARGV[3])
++local ttl = tonumber(ARGV[4])
++if cur then
++  local ok, t = pcall(cjson.decode, cur)
++  if ok and t['owner'] == ARGV[1] then
++    t['expires_at_ms'] = now + ttl
++    redis.call('SET', KEYS[1], cjson.encode(t), 'PX', ttl)
++    return {1, tonumber(t['epoch']), now + ttl}
++  end
++  return {0, 0, 0}
++end
++local epoch = redis.call('INCR', KEYS[2])
++local lease = {tenant=ARGV[2], owner=ARGV[1], epoch=epoch, expires_at_ms=now+ttl}
++redis.call('SET', KEYS[1], cjson.encode(lease), 'PX', ttl)
++return {1, epoch, now + ttl}
++`)
++
++var redisRenew = redis.NewScript(`
++local cur = redis.call('GET', KEYS[1])
++if not cur then return {0, 0, 0} end
++local ok, t = pcall(cjson.decode, cur)
++if not ok or t['owner'] ~= ARGV[1] or tonumber(t['epoch']) ~= tonumber(ARGV[2]) then
++  return {0, 0, 0}
++end
++t['expires_at_ms'] = tonumber(ARGV[3]) + tonumber(ARGV[4])
++redis.call('SET', KEYS[1], cjson.encode(t), 'PX', tonumber(ARGV[4]))
++return {1, tonumber(t['epoch']), tonumber(t['expires_at_ms'])}
++`)
++
++var redisForce = redis.NewScript(`
++local epoch = tonumber(ARGV[2])
++local curEpoch = tonumber(redis.call('GET', KEYS[2]) or '0')
++if curEpoch < epoch then curEpoch = epoch end
++redis.call('SET', KEYS[2], curEpoch)
++local lease = {tenant=ARGV[3], owner=ARGV[1], epoch=epoch, expires_at_ms=tonumber(ARGV[4]) + tonumber(ARGV[5])}
++redis.call('SET', KEYS[1], cjson.encode(lease), 'PX', tonumber(ARGV[5]))
++return {epoch, tonumber(ARGV[4]) + tonumber(ARGV[5])}
++`)
++
++var redisRelease = redis.NewScript(`
++local cur = redis.call('GET', KEYS[1])
++if cur then
++  local ok, t = pcall(cjson.decode, cur)
++  if ok and t['owner'] == ARGV[1] and tonumber(t['epoch']) == tonumber(ARGV[2]) then
++    redis.call('DEL', KEYS[1])
++    redis.call('DEL', KEYS[2])
++    return 1
++  end
++end
++return 0
++`)
++
++func (s *Store) redisLease(tenant string) (Lease, bool) {
++	raw, err := s.rdb.Get(context.Background(), s.leaseKey(tenant)).Result()
++	if err != nil {
++		return Lease{}, false
++	}
++	var l Lease
++	if json.Unmarshal([]byte(raw), &l) != nil {
++		return Lease{}, false
++	}
++	return l, true
 +}
 +
 +func (s *Store) nowMS() int64 { return s.Now().UnixMilli() }
@@ -735,6 +1208,21 @@ index 02f19aa..58521da 100644
 +// Acquire claims tenant for owner. It succeeds when the tenant has no lease,
 +// when the current lease has expired, or when owner already holds it.
 +func (s *Store) Acquire(tenant, owner string, ttl time.Duration) (Lease, bool, error) {
++	if s.rdb != nil {
++		ttlMS := ttl.Milliseconds()
++		if ttlMS <= 0 {
++			ttlMS = 1
++		}
++		res, err := redisAcquire.Run(context.Background(), s.rdb, []string{s.leaseKey(tenant), s.epochKey(tenant)},
++			owner, tenant, s.nowMS(), ttlMS).Int64Slice()
++		if err != nil {
++			return Lease{}, false, err
++		}
++		if len(res) != 3 || res[0] != 1 {
++			return Lease{}, false, nil
++		}
++		return Lease{Tenant: tenant, Owner: owner, Epoch: res[1], ExpiresAtMS: res[2]}, true, nil
++	}
 +	var out Lease
 +	ok := false
 +	err := s.withLock(func(t *table) error {
@@ -761,6 +1249,21 @@ index 02f19aa..58521da 100644
 +// Renew extends the lease only if owner still holds it with the same epoch and
 +// the lease has not expired. A lease that expired is lost forever.
 +func (s *Store) Renew(tenant, owner string, epoch int64, ttl time.Duration) (Lease, bool, error) {
++	if s.rdb != nil {
++		ttlMS := ttl.Milliseconds()
++		if ttlMS <= 0 {
++			ttlMS = 1
++		}
++		res, err := redisRenew.Run(context.Background(), s.rdb, []string{s.leaseKey(tenant)},
++			owner, epoch, s.nowMS(), ttlMS).Int64Slice()
++		if err != nil {
++			return Lease{}, false, err
++		}
++		if len(res) != 3 || res[0] != 1 {
++			return Lease{}, false, nil
++		}
++		return Lease{Tenant: tenant, Owner: owner, Epoch: res[1], ExpiresAtMS: res[2]}, true, nil
++	}
 +	var out Lease
 +	ok := false
 +	err := s.withLock(func(t *table) error {
@@ -780,6 +1283,10 @@ index 02f19aa..58521da 100644
 +
 +// Check reports whether owner holds a live lease for tenant at epoch.
 +func (s *Store) Check(tenant, owner string, epoch int64) bool {
++	if s.rdb != nil {
++		cur, ok := s.redisLease(tenant)
++		return ok && cur.Owner == owner && cur.Epoch == epoch
++	}
 +	res := false
 +	_ = s.withLock(func(t *table) error {
 +		cur, exists := t.Leases[tenant]
@@ -791,6 +1298,9 @@ index 02f19aa..58521da 100644
 +
 +// Get returns the current lease for tenant, if any.
 +func (s *Store) Get(tenant string) (Lease, bool) {
++	if s.rdb != nil {
++		return s.redisLease(tenant)
++	}
 +	var out Lease
 +	ok := false
 +	_ = s.withLock(func(t *table) error {
@@ -807,6 +1317,21 @@ index 02f19aa..58521da 100644
 +// Used by the migration controller when it hands a tenant from the legacy
 +// gateway to the partitioned gateway (or back during rollback).
 +func (s *Store) ForceAcquire(tenant, owner string, epoch int64, ttl time.Duration) (Lease, error) {
++	if s.rdb != nil {
++		ttlMS := ttl.Milliseconds()
++		if ttlMS <= 0 {
++			ttlMS = 1
++		}
++		res, err := redisForce.Run(context.Background(), s.rdb, []string{s.leaseKey(tenant), s.epochKey(tenant)},
++			owner, epoch, tenant, s.nowMS(), ttlMS).Int64Slice()
++		if err != nil {
++			return Lease{}, err
++		}
++		if len(res) != 2 {
++			return Lease{}, errors.New("lease: unexpected redis reply")
++		}
++		return Lease{Tenant: tenant, Owner: owner, Epoch: epoch, ExpiresAtMS: res[1]}, nil
++	}
 +	out := Lease{}
 +	err := s.withLock(func(t *table) error {
 +		out = Lease{Tenant: tenant, Owner: owner, Epoch: epoch, ExpiresAtMS: s.nowMS() + ttl.Milliseconds()}
@@ -818,6 +1343,10 @@ index 02f19aa..58521da 100644
 +
 +// Release drops a lease held by owner at epoch.
 +func (s *Store) Release(tenant, owner string, epoch int64) error {
++	if s.rdb != nil {
++		_, err := redisRelease.Run(context.Background(), s.rdb, []string{s.leaseKey(tenant), s.epochKey(tenant)}, owner, epoch).Result()
++		return err
++	}
 +	return s.withLock(func(t *table) error {
 +		cur, exists := t.Leases[tenant]
 +		if exists && cur.Owner == owner && cur.Epoch == epoch {
@@ -826,8 +1355,282 @@ index 02f19aa..58521da 100644
 +		return nil
 +	})
 +}
-diff --git a/internal/store/store.go b/b/internal/store/store.go
-index f83ca4e..92ab6c9 100644
+diff --git a/internal/store/postgres.go b/internal/store/postgres.go
+new file mode 100644
+index 0000000..b3190c0
+--- /dev/null
++++ b/internal/store/postgres.go
+@@ -0,0 +1,267 @@
++// PostgreSQL backend of the mailbox engine.
++//
++// One table holds every record keyed by (ns, tenant, seq); the namespace is a
++// hash of -data-dir so independent runs that share a server stay isolated.
++// Per tenant a row lock on the mailbox_state row serialises writers, the seq
++// comes from a counter inside that row (no gaps, no duplicates), the unique
++// index on (ns, tenant, id) makes dedupe a constraint rather than a check,
++// and the cutover barrier is the state row lock: a cutover takes it, waits for
++// the row count to reach the allocated sequence and writes the committed
++// epoch in the same transaction.
++package store
++
++import (
++	"context"
++	"crypto/sha1"
++	"encoding/hex"
++	"errors"
++	"path/filepath"
++	"time"
++
++	"github.com/jackc/pgx/v5"
++	"github.com/jackc/pgx/v5/pgxpool"
++
++	"bramble-gateway/internal/mailbox"
++)
++
++const pgSchema = `
++CREATE TABLE IF NOT EXISTS bramble_mailbox_state (
++  ns TEXT NOT NULL,
++  tenant TEXT NOT NULL,
++  next_seq BIGINT NOT NULL DEFAULT 0,
++  epoch BIGINT NOT NULL DEFAULT 0,
++  cutover_epoch BIGINT NOT NULL DEFAULT 0,
++  barrier_epoch BIGINT NOT NULL DEFAULT 0,
++  cutover_at TEXT NOT NULL DEFAULT '',
++  PRIMARY KEY (ns, tenant)
++);
++CREATE TABLE IF NOT EXISTS bramble_mailbox (
++  ns TEXT NOT NULL,
++  tenant TEXT NOT NULL,
++  seq BIGINT NOT NULL,
++  id TEXT NOT NULL,
++  room TEXT NOT NULL DEFAULT '',
++  sender TEXT NOT NULL DEFAULT '',
++  text TEXT NOT NULL DEFAULT '',
++  ts BIGINT NOT NULL DEFAULT 0,
++  PRIMARY KEY (ns, tenant, seq),
++  UNIQUE (ns, tenant, id)
++);
++`
++
++// OpenPostgres opens the mailbox in PostgreSQL. Required creates the schema and
++// is used by the integration check to prepare a fresh database.
++func OpenPostgres(dsn, dir string) (*Store, error) {
++	if dsn == "" {
++		return nil, errors.New("store: postgres dsn is empty")
++	}
++	pool, err := pgxpool.New(context.Background(), dsn)
++	if err != nil {
++		return nil, err
++	}
++	if err := pool.Ping(context.Background()); err != nil {
++		pool.Close()
++		return nil, err
++	}
++	if _, err := pool.Exec(context.Background(), pgSchema); err != nil {
++		pool.Close()
++		return nil, err
++	}
++	abs, aerr := filepath.Abs(dir)
++	if aerr != nil {
++		abs = dir
++	}
++	sum := sha1.Sum([]byte(filepath.Clean(abs)))
++	return &Store{dir: dir, ref: true, pg: pool, ns: hex.EncodeToString(sum[:])[:12], tenants: map[string]*tenant{}}, nil
++}
++
++type pgState struct {
++	tenant       string
++	nextSeq      int64
++	epoch        int64
++	cutoverEpoch int64
++	barrierEpoch int64
++	at           string
++}
++
++func (s *Store) pgEnsureTenant(ctx context.Context, tx pgx.Tx, tenant string) (pgState, error) {
++	if _, err := tx.Exec(ctx, `INSERT INTO bramble_mailbox_state (ns, tenant) VALUES ($1, $2) ON CONFLICT DO NOTHING`, s.ns, tenant); err != nil {
++		return pgState{}, err
++	}
++	var st pgState
++	err := tx.QueryRow(ctx, `SELECT tenant, next_seq, epoch, cutover_epoch, barrier_epoch, cutover_at FROM bramble_mailbox_state WHERE ns=$1 AND tenant=$2 FOR UPDATE`, s.ns, tenant).
++		Scan(&st.tenant, &st.nextSeq, &st.epoch, &st.cutoverEpoch, &st.barrierEpoch, &st.at)
++	return st, err
++}
++
++func (s *Store) pgCurrentEpoch(name string) int64 {
++	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	defer cancel()
++	tx, err := s.pg.Begin(ctx)
++	if err != nil {
++		return 0
++	}
++	defer tx.Rollback(ctx)
++	st, err := s.pgEnsureTenant(ctx, tx, name)
++	if err != nil {
++		return 0
++	}
++	_ = tx.Commit(ctx)
++	return st.epoch
++}
++
++func (s *Store) pgAppend(tenantName, key, room, sender, text string, ts int64, epoch int64) (Record, bool, error) {
++	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++	defer cancel()
++	tx, err := s.pg.Begin(ctx)
++	if err != nil {
++		return Record{}, false, err
++	}
++	defer tx.Rollback(ctx)
++	st, err := s.pgEnsureTenant(ctx, tx, tenantName)
++	if err != nil {
++		return Record{}, false, err
++	}
++	if (st.cutoverEpoch > 0 && epoch < st.cutoverEpoch) || (st.barrierEpoch > 0 && epoch < st.barrierEpoch) {
++		return Record{}, false, ErrFenced
++	}
++	var existing Record
++	err = tx.QueryRow(ctx, `SELECT seq, id, room, sender, text, ts FROM bramble_mailbox WHERE ns=$1 AND tenant=$2 AND id=$3`, s.ns, tenantName, key).
++		Scan(&existing.Seq, &existing.ID, &existing.Room, &existing.Sender, &existing.Text, &existing.TS)
++	if err == nil {
++		existing.Kind = mailbox.RecMessage
++		if cerr := tx.Commit(ctx); cerr != nil {
++			return Record{}, false, cerr
++		}
++		return existing, true, nil
++	}
++	if !errors.Is(err, pgx.ErrNoRows) {
++		return Record{}, false, err
++	}
++	if s.writeDelay > 0 {
++		// Keep the state row lock while sleeping: the delayed write is a real
++		// in-flight transaction, exactly like the file store's reserved seq.
++		time.Sleep(s.writeDelay)
++	}
++	next := st.nextSeq + 1
++	if _, err := tx.Exec(ctx, `UPDATE bramble_mailbox_state SET next_seq=$3 WHERE ns=$1 AND tenant=$2`, s.ns, tenantName, next); err != nil {
++		return Record{}, false, err
++	}
++	rec := Record{Kind: mailbox.RecMessage, Seq: next, ID: key, Room: room, Sender: sender, Text: text, TS: ts}
++	if _, err := tx.Exec(ctx, `INSERT INTO bramble_mailbox (ns, tenant, seq, id, room, sender, text, ts) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
++		s.ns, tenantName, rec.Seq, rec.ID, rec.Room, rec.Sender, rec.Text, rec.TS); err != nil {
++		return Record{}, false, err
++	}
++	if err := tx.Commit(ctx); err != nil {
++		return Record{}, false, err
++	}
++	s.notifyAppend(tenantName, rec)
++	return rec, false, nil
++}
++
++func (s *Store) pgSnapshot(tenantName string) ([]Record, string, error) {
++	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++	defer cancel()
++	rows, err := s.pg.Query(ctx, `SELECT seq, id, room, sender, text, ts FROM bramble_mailbox WHERE ns=$1 AND tenant=$2 ORDER BY seq`, s.ns, tenantName)
++	if err != nil {
++		return nil, "", err
++	}
++	defer rows.Close()
++	out := make([]Record, 0)
++	var want int64 = 1
++	for rows.Next() {
++		var r Record
++		if err := rows.Scan(&r.Seq, &r.ID, &r.Room, &r.Sender, &r.Text, &r.TS); err != nil {
++			return nil, "", err
++		}
++		if r.Seq != want {
++			break
++		}
++		r.Kind = mailbox.RecMessage
++		out = append(out, r)
++		want++
++	}
++	if err := rows.Err(); err != nil {
++		return nil, "", err
++	}
++	return out, EncodeCursor(int64(len(out))), nil
++}
++
++func (s *Store) pgSync(tenantName, after string, limit int) ([]Record, string, bool, error) {
++	afterN, err := DecodeCursor(after)
++	if err != nil {
++		return nil, "", false, err
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++	defer cancel()
++	var nextSeq int64
++	err = s.pg.QueryRow(ctx, `SELECT COALESCE((SELECT next_seq FROM bramble_mailbox_state WHERE ns=$1 AND tenant=$2), 0)`, s.ns, tenantName).Scan(&nextSeq)
++	if err != nil {
++		return nil, "", false, err
++	}
++	if afterN > nextSeq {
++		return nil, "", false, ErrBadCursor
++	}
++	if limit <= 0 {
++		limit = 100
++	}
++	rows, err := s.pg.Query(ctx, `SELECT seq, id, room, sender, text, ts FROM bramble_mailbox WHERE ns=$1 AND tenant=$2 AND seq>$3 ORDER BY seq LIMIT $4`,
++		s.ns, tenantName, afterN, limit+1)
++	if err != nil {
++		return nil, "", false, err
++	}
++	defer rows.Close()
++	out := make([]Record, 0, limit)
++	for rows.Next() {
++		var r Record
++		if err := rows.Scan(&r.Seq, &r.ID, &r.Room, &r.Sender, &r.Text, &r.TS); err != nil {
++			return nil, "", false, err
++		}
++		r.Kind = mailbox.RecMessage
++		out = append(out, r)
++	}
++	if err := rows.Err(); err != nil {
++		return nil, "", false, err
++	}
++	hasMore := len(out) > limit
++	if hasMore {
++		out = out[:limit]
++	}
++	end := afterN + int64(len(out))
++	return out, EncodeCursor(end), hasMore, nil
++}
++
++func (s *Store) pgCommitCutover(tenantName string, epoch int64) (mailbox.CutoverInfo, error) {
++	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++	defer cancel()
++	tx, err := s.pg.Begin(ctx)
++	if err != nil {
++		return mailbox.CutoverInfo{}, err
++	}
++	defer tx.Rollback(ctx)
++	st, err := s.pgEnsureTenant(ctx, tx, tenantName)
++	if err != nil {
++		return mailbox.CutoverInfo{}, err
++	}
++	if epoch <= st.epoch {
++		return mailbox.CutoverInfo{}, errors.New("cutover epoch must increase")
++	}
++	// The state row is locked: every append transaction that already took it
++	// commits before this one proceeds, so the visible row count reaches the
++	// allocated sequence before the epoch barrier is published.
++	var visible int64
++	if err := tx.QueryRow(ctx, `SELECT COUNT(*) FROM bramble_mailbox WHERE ns=$1 AND tenant=$2`, s.ns, tenantName).Scan(&visible); err != nil {
++		return mailbox.CutoverInfo{}, err
++	}
++	if visible != st.nextSeq {
++		return mailbox.CutoverInfo{}, errors.New("cutover barrier: allocated sequence is not fully visible")
++	}
++	at := time.Now().UTC().Format(time.RFC3339Nano)
++	if _, err := tx.Exec(ctx, `UPDATE bramble_mailbox_state SET epoch=$3, cutover_epoch=$3, barrier_epoch=0, cutover_at=$4 WHERE ns=$1 AND tenant=$2`, s.ns, tenantName, epoch, at); err != nil {
++		return mailbox.CutoverInfo{}, err
++	}
++	if err := tx.Commit(ctx); err != nil {
++		return mailbox.CutoverInfo{}, err
++	}
++	return mailbox.CutoverInfo{Tenant: tenantName, Epoch: epoch, Mark: st.nextSeq, At: at}, nil
++}
+\ No newline at end of file
+diff --git a/internal/store/store.go b/internal/store/store.go
+index f83ca4e..844b178 100644
 --- a/internal/store/store.go
 +++ b/internal/store/store.go
 @@ -1,7 +1,19 @@
@@ -853,7 +1656,15 @@ index f83ca4e..92ab6c9 100644
  package store
  
  import (
-@@ -21,13 +33,14 @@ import (
+@@ -15,39 +27,74 @@ import (
+ 	"sync"
+ 	"time"
+ 
++	"github.com/jackc/pgx/v5/pgxpool"
++
+ 	"bramble-gateway/internal/mailbox"
+ )
+ 
  var (
  	ErrFenced    = errors.New("fenced: tenant has moved to a newer epoch")
  	ErrBadCursor = errors.New("bad cursor")
@@ -870,20 +1681,38 @@ index f83ca4e..92ab6c9 100644
  
  	mu      sync.Mutex
  	tenants map[string]*tenant
-@@ -37,17 +50,33 @@ func Open(dir string, reference bool) (*Store, error) {
++
++	// pg is set when the mailbox is backed by PostgreSQL instead of local files.
++	pg *pgxpool.Pool
++	ns string
++	// onAppend is called after a record is durably stored (used by the events
++	// publisher). It is never called for a deduplicated append.
++	onAppend func(tenant string, rec Record)
+ }
+ 
+ func Open(dir string, reference bool) (*Store, error) {
  	if err := os.MkdirAll(dir, 0o755); err != nil {
  		return nil, err
  	}
 -	return &Store{dir: dir, tenants: map[string]*tenant{}}, nil
 +	return &Store{dir: dir, ref: reference, tenants: map[string]*tenant{}}, nil
- }
- 
++}
++
 +func (s *Store) Reference() bool { return s.ref }
 +
 +// SetWriteDelay installs an artificial delay between sequence allocation and
 +// the durable append (used by the fence scenario to widen the cutover window).
 +func (s *Store) SetWriteDelay(d time.Duration) { s.writeDelay = d }
 +
++// SetOnAppend installs a hook that observes every newly stored record.
++func (s *Store) SetOnAppend(fn func(tenant string, rec Record)) { s.onAppend = fn }
++
++func (s *Store) notifyAppend(tenant string, r Record) {
++	if s.onAppend != nil {
++		s.onAppend(tenant, r)
++	}
+ }
+ 
 +func (s *Store) logPath(tenant string) string   { return filepath.Join(s.dir, tenant, "mailbox.jsonl") }
 +func (s *Store) epochPath(tenant string) string { return filepath.Join(s.dir, tenant, "epoch.json") }
 +
@@ -912,7 +1741,7 @@ index f83ca4e..92ab6c9 100644
  }
  
  func (s *Store) tenantLocked(name string) (*tenant, error) {
-@@ -57,8 +86,10 @@ func (s *Store) tenantLocked(name string) (*tenant, error) {
+@@ -57,8 +104,10 @@ func (s *Store) tenantLocked(name string) (*tenant, error) {
  	if err := os.MkdirAll(filepath.Join(s.dir, name), 0o755); err != nil {
  		return nil, err
  	}
@@ -925,7 +1754,7 @@ index f83ca4e..92ab6c9 100644
  		sc := bufio.NewScanner(f)
  		sc.Buffer(make([]byte, 1<<20), 1<<20)
  		for sc.Scan() {
-@@ -70,24 +101,85 @@ func (s *Store) tenantLocked(name string) (*tenant, error) {
+@@ -70,24 +119,91 @@ func (s *Store) tenantLocked(name string) (*tenant, error) {
  			if json.Unmarshal([]byte(line), &r) == nil && r.Kind == mailbox.RecMessage {
  				t.recs = append(t.recs, r)
  				t.bySeq[r.Seq] = r
@@ -959,6 +1788,9 @@ index f83ca4e..92ab6c9 100644
  
 -func (s *Store) CurrentEpoch(name string) int64 { return 1 }
 +func (s *Store) CurrentEpoch(name string) int64 {
++	if s.pg != nil {
++		return s.pgCurrentEpoch(name)
++	}
 +	s.mu.Lock()
 +	t, err := s.tenantLocked(name)
 +	s.mu.Unlock()
@@ -989,7 +1821,8 @@ index f83ca4e..92ab6c9 100644
 +	b, _ := json.Marshal(n)
 +	return "c1." + string(b)
 +}
-+
+ 
+-// Append is the one write primitive the legacy smoke test relies on.
 +func DecodeCursor(s string) (int64, error) {
 +	if s == "" {
 +		return 0, nil
@@ -1003,19 +1836,21 @@ index f83ca4e..92ab6c9 100644
 +	}
 +	return n, nil
 +}
- 
--// Append is the one write primitive the legacy smoke test relies on.
++
 +// Append writes one message at the next sequence number for the tenant. epoch
 +// is the writer's lease epoch; a writer whose epoch is older than the tenant's
 +// committed or in-progress cutover epoch is fenced and nothing is written.
  func (s *Store) Append(tenantName, key, room, sender, text string, ts int64, epoch int64) (Record, bool, error) {
++	if s.pg != nil {
++		return s.pgAppend(tenantName, key, room, sender, text, ts, epoch)
++	}
 +	if !s.ref {
 +		return s.appendStarter(tenantName, key, room, sender, text, ts)
 +	}
  	s.mu.Lock()
  	t, err := s.tenantLocked(tenantName)
  	s.mu.Unlock()
-@@ -95,28 +187,169 @@ func (s *Store) Append(tenantName, key, room, sender, text string, ts int64, epo
+@@ -95,28 +211,179 @@ func (s *Store) Append(tenantName, key, room, sender, text string, ts int64, epo
  		return Record{}, false, err
  	}
  	t.mu.Lock()
@@ -1058,22 +1893,26 @@ index f83ca4e..92ab6c9 100644
 +		t.recs = append(t.recs, r)
 +		t.bySeq[r.Seq] = r
 +		t.byKey[key] = r
-+	}
+ 	}
+-	t.recs = append(t.recs, r)
+-	t.bySeq[r.Seq] = r
 +	delete(t.inflightKeys, key)
 +	t.inflight--
 +	t.cond.Broadcast()
 +	t.mu.Unlock()
 +	if werr != nil {
 +		return Record{}, false, werr
- 	}
--	t.recs = append(t.recs, r)
--	t.bySeq[r.Seq] = r
++	}
++	s.notifyAppend(tenantName, r)
  	return r, false, nil
  }
  
 +// Snapshot returns the accounted contiguous prefix with its cursor.
  func (s *Store) Snapshot(tenantName string) ([]Record, string, error) {
 -	return nil, "", ErrNotReady
++	if s.pg != nil {
++		return s.pgSnapshot(tenantName)
++	}
 +	s.mu.Lock()
 +	t, err := s.tenantLocked(tenantName)
 +	s.mu.Unlock()
@@ -1094,6 +1933,9 @@ index f83ca4e..92ab6c9 100644
 -	return nil, "", false, ErrNotReady
 +// Sync returns the messages strictly after the cursor's acknowledged prefix.
 +func (s *Store) Sync(tenantName, after string, limit int) ([]Record, string, bool, error) {
++	if s.pg != nil {
++		return s.pgSync(tenantName, after, limit)
++	}
 +	s.mu.Lock()
 +	t, err := s.tenantLocked(tenantName)
 +	s.mu.Unlock()
@@ -1137,6 +1979,9 @@ index f83ca4e..92ab6c9 100644
 +// CommitCutover performs the single compare-and-set that flips the tenant.
  func (s *Store) CommitCutover(tenantName string, epoch int64) (mailbox.CutoverInfo, error) {
 -	return mailbox.CutoverInfo{}, ErrNotReady
++	if s.pg != nil {
++		return s.pgCommitCutover(tenantName, epoch)
++	}
 +	s.mu.Lock()
 +	t, err := s.tenantLocked(tenantName)
 +	s.mu.Unlock()
@@ -1196,3 +2041,4 @@ index f83ca4e..92ab6c9 100644
 +	copy(out, t.recs)
 +	return out
 +}
+\ No newline at end of file

@@ -6,12 +6,13 @@ graph LR
   M0 --> M2[M2 leases + epochs + fencing]
   M1 --> M3[M3 bridge + cutover + rollback]
   M2 --> M3
-  M3 --> M4[M4 reference green 13/13]
+  M3 --> M4[M4 WebSocket + fanout + slow-consumer backpressure + performance]
   M4 --> M5[M5 mutants + model trial + audit]
-  M5 --> M6[M6 clean-clone repro]
+  M5 --> M6[M6 clean-clone and pinned-container repro]
   G[grade scenarios] -. failed assertions .-> M1
   G -. failed assertions .-> M2
   G -. failed assertions .-> M3
+  G -. failed assertions .-> M4
   M0 --> S[legacy_smoke]
   M1 --> T1[seq_contiguous]
   M1 --> T2[sync_paging]
@@ -25,3 +26,16 @@ graph LR
   M3 --> T10[cutover_atomic]
   M3 --> T11[cutover_barrier]
   M3 --> T12[rollback_preserves]
+  M4 --> S1[cutover_300_exactly_once]
+  M4 --> S2[ack_loss_reconnect_sync]
+  M4 --> S3[fanout_backpressure]
+  M4 --> S4[ws_append_sync]
+  M4 --> S5[ws_subscribe_fanout]
+  M4 --> S6[ws_reconnect_ack_loss]
+  SEED[environment/seed/seed.py - deterministic metadata/subset/full tiers] --> S1
+  SEED --> S2
+  SEED --> PERF[scripts/perf.py - throughput and p50/p95/p99 latency]
+  S3 --> PERF
+  M4 --> EV1[evidence/scale/*.json + *.log]
+  SEED --> EV2[evidence/scale/seed-*.json]
+  PERF --> EV3[evidence/perf/perf.json + perf.log]

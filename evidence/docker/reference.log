@@ -1,0 +1,27 @@
+# Bramble gateway container grading transcript
+# engine: docker run --rm --network none --cpus 4 --memory 6g -v <repo>:/task -w /task bramble-grade:local
+# command: python3 scripts/grade.py --arm reference --out evidence/docker/reference.json
+BUILD_GATEWAY rc=0
+BUILD_GRADE rc=0
+PASS  ack_loss_reconnect_sync a lost ack replayed after reconnect syncs exactly once     0.09s
+PASS  bridge_idempotent      bridge replay is idempotent and cutover fences legacy writes   0.12s
+PASS  cutover_300_exactly_once 300 writes around a cutover read back exactly once         1.83s
+PASS  cutover_atomic         cutover flips ownership exactly once                       0.09s
+PASS  cutover_barrier        cutover waits for in-flight writes and never loses one     0.55s
+PASS  dedupe_client_msg      resending a client_msg_id stores one record                0.05s
+PASS  fanout_backpressure    200 subscribers, one slow reader: fanout never blocks and sync catches up   0.84s
+PASS  lease_exclusive        two gateways cannot own the same tenant at once            0.07s
+PASS  lease_expiry_fence     an expired lease fences its old owner                      0.77s
+PASS  lease_handover_fence   a handover fences every older epoch write                  0.07s
+PASS  legacy_smoke           legacy gateway append and sync still works                 0.03s
+PASS  restart_sequence       a restarted gateway continues the durable sequence         0.47s
+PASS  rollback_preserves     rollback keeps every message exactly once                  0.08s
+PASS  seq_contiguous         concurrent writers never produce a gap or duplicate seq    0.10s
+PASS  sync_paging            sync pages by opaque cursor and rejects bad cursors        0.05s
+PASS  sync_snapshot_tail     snapshot cursor stitches exactly onto the tail             0.04s
+PASS  ws_append_sync         websocket append, dedupe, paging and error frames (old and new mode)   0.08s
+PASS  ws_reconnect_ack_loss  append whose ack was lost appears exactly once after reconnect   0.25s
+PASS  ws_subscribe_fanout    a slow subscriber never starves fast subscribers and catches up by sync   1.80s
+grade: 19/19 passed all_pass=true -> evidence/docker/reference.json
+GRADE rc=0 arm=reference wall=59.8s out=evidence/docker/reference.json
+GRADE_EXIT=0

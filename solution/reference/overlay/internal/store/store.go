@@ -27,6 +27,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+
 	"bramble-gateway/internal/mailbox"
 )
 
@@ -44,6 +46,13 @@ type Store struct {
 
 	mu      sync.Mutex
 	tenants map[string]*tenant
+
+	// pg is set when the mailbox is backed by PostgreSQL instead of local files.
+	pg *pgxpool.Pool
+	ns string
+	// onAppend is called after a record is durably stored (used by the events
+	// publisher). It is never called for a deduplicated append.
+	onAppend func(tenant string, rec Record)
 }
 
 func Open(dir string, reference bool) (*Store, error) {
@@ -58,6 +67,15 @@ func (s *Store) Reference() bool { return s.ref }
 // SetWriteDelay installs an artificial delay between sequence allocation and
 // the durable append (used by the fence scenario to widen the cutover window).
 func (s *Store) SetWriteDelay(d time.Duration) { s.writeDelay = d }
+
+// SetOnAppend installs a hook that observes every newly stored record.
+func (s *Store) SetOnAppend(fn func(tenant string, rec Record)) { s.onAppend = fn }
+
+func (s *Store) notifyAppend(tenant string, r Record) {
+	if s.onAppend != nil {
+		s.onAppend(tenant, r)
+	}
+}
 
 func (s *Store) logPath(tenant string) string   { return filepath.Join(s.dir, tenant, "mailbox.jsonl") }
 func (s *Store) epochPath(tenant string) string { return filepath.Join(s.dir, tenant, "epoch.json") }
@@ -128,6 +146,9 @@ func (s *Store) tenantLocked(name string) (*tenant, error) {
 }
 
 func (s *Store) CurrentEpoch(name string) int64 {
+	if s.pg != nil {
+		return s.pgCurrentEpoch(name)
+	}
 	s.mu.Lock()
 	t, err := s.tenantLocked(name)
 	s.mu.Unlock()
@@ -177,6 +198,9 @@ func DecodeCursor(s string) (int64, error) {
 // is the writer's lease epoch; a writer whose epoch is older than the tenant's
 // committed or in-progress cutover epoch is fenced and nothing is written.
 func (s *Store) Append(tenantName, key, room, sender, text string, ts int64, epoch int64) (Record, bool, error) {
+	if s.pg != nil {
+		return s.pgAppend(tenantName, key, room, sender, text, ts, epoch)
+	}
 	if !s.ref {
 		return s.appendStarter(tenantName, key, room, sender, text, ts)
 	}
@@ -230,11 +254,15 @@ func (s *Store) Append(tenantName, key, room, sender, text string, ts int64, epo
 	if werr != nil {
 		return Record{}, false, werr
 	}
+	s.notifyAppend(tenantName, r)
 	return r, false, nil
 }
 
 // Snapshot returns the accounted contiguous prefix with its cursor.
 func (s *Store) Snapshot(tenantName string) ([]Record, string, error) {
+	if s.pg != nil {
+		return s.pgSnapshot(tenantName)
+	}
 	s.mu.Lock()
 	t, err := s.tenantLocked(tenantName)
 	s.mu.Unlock()
@@ -253,6 +281,9 @@ func (s *Store) Snapshot(tenantName string) ([]Record, string, error) {
 
 // Sync returns the messages strictly after the cursor's acknowledged prefix.
 func (s *Store) Sync(tenantName, after string, limit int) ([]Record, string, bool, error) {
+	if s.pg != nil {
+		return s.pgSync(tenantName, after, limit)
+	}
 	s.mu.Lock()
 	t, err := s.tenantLocked(tenantName)
 	s.mu.Unlock()
@@ -295,6 +326,9 @@ func (s *Store) Sync(tenantName, after string, limit int) ([]Record, string, boo
 
 // CommitCutover performs the single compare-and-set that flips the tenant.
 func (s *Store) CommitCutover(tenantName string, epoch int64) (mailbox.CutoverInfo, error) {
+	if s.pg != nil {
+		return s.pgCommitCutover(tenantName, epoch)
+	}
 	s.mu.Lock()
 	t, err := s.tenantLocked(tenantName)
 	s.mu.Unlock()

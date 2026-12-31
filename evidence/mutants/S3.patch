@@ -1,8 +1,8 @@
 diff --git a/internal/gateway/gateway.go b/internal/gateway/gateway.go
-index 06da14b..f12f6d6 100644
+index cc3ad05..d57f452 100644
 --- a/internal/gateway/gateway.go
 +++ b/internal/gateway/gateway.go
-@@ -327,7 +327,7 @@ func (g *gwServer) Dispatch(op Op) Result {
+@@ -368,7 +368,7 @@ func (g *gwServer) Dispatch(op Op) Result {
  		if !g.leases.Check(op.Tenant, g.cfg.Name, op.Epoch) {
  			return Result{Op: op.Op, OK: false, Code: "not_owner"}
  		}

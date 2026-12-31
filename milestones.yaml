@@ -2,7 +2,7 @@
 # Every milestone has an executable checkpoint (make target) and a recorded artifact.
 version: 1
 task: bramble-gateway-migration
-estimated_effort: 12-18h for an experienced Go engineer; the reference implementation is 5 files, ~950 lines
+estimated_effort: 16-24h for an experienced Go engineer; the reference implementation is 8 files (HTTP /op surface, WebSocket frames, optional Redis/PostgreSQL/NATS backends), ~1600 lines
 milestones:
   - id: M0
     title: Legacy baseline recorded
@@ -29,11 +29,11 @@ milestones:
     artifact: evidence/grade/candidate.json
     exit_criteria: bridge_idempotent, cutover_atomic, cutover_barrier, rollback_preserves PASS
   - id: M4
-    title: Reference solution green on the full suite
+    title: WebSocket transport, fanout, slow-consumer backpressure and performance
     needs: [M3]
-    check: make grade ARM=reference
-    artifact: evidence/grade/reference.json
-    exit_criteria: 13/13 PASS, all_pass=true, exit code 0
+    check: make check-ws ARM=reference && make frames && make check-cutover300 ARM=reference && make check-ackloss ARM=reference && make check-fanout ARM=reference && make perf
+    artifact: evidence/scale/reference.json
+    exit_criteria: ws_append_sync, ws_subscribe_fanout, ws_reconnect_ack_loss, cutover_300_exactly_once, ack_loss_reconnect_sync and fanout_backpressure PASS on the reference arm (nineteen scenarios green overall); frame transcripts replayed with 0 problems; perf report written to evidence/perf/perf.json with p50/p95/p99 latencies and ops/s
   - id: M5
     title: Mutants, model trial, audit and release evidence
     needs: [M4]
@@ -41,15 +41,33 @@ milestones:
     artifact: evidence/mutants/summary.json
     exit_criteria: S1-S4 all caught; evidence/model-run/ and evidence/anticheat.json present
   - id: M6
-    title: Clean repro from a fresh clone
+    title: Clean repro from a fresh clone and in the pinned container
     needs: [M5]
-    check: make grade ARM=reference && make baseline
+    check: make grade ARM=reference && make baseline && make docker-ref
     artifact: evidence/grade/reference.json
-    exit_criteria: clone-only run reproduces 13/13 reference and 1/13 starter
+    exit_criteria: clone-only run reproduces 19/19 reference and 1/19 starter; docker-ref reproduces 19/19 exit 0 offline (4 CPU / 6 GiB)
 checkpoints:
   - command: make grade ARM=starter
-    expect: exit 1, 1/13 (legacy_smoke only)
+    expect: exit 1, 1/19 (legacy_smoke only)
   - command: make grade ARM=reference
-    expect: exit 0, 13/13 all_pass=true
+    expect: exit 0, 19/19 all_pass=true
   - command: make mutants
     expect: exit 0, S1-S4 all caught
+  - command: make check-cutover300 ARM=reference
+    expect: exit 0, cutover_300_exactly_once PASS
+  - command: make check-ackloss ARM=reference
+    expect: exit 0, ack_loss_reconnect_sync PASS
+  - command: make check-fanout ARM=reference
+    expect: exit 0, fanout_backpressure PASS
+  - command: make perf
+    expect: exit 0, evidence/perf/perf.json written
+  - command: make check-ws ARM=reference
+    expect: exit 0, 3/3 WebSocket scenarios PASS
+  - command: make frames
+    expect: exit 0, 3 frame transcripts replayed with 0 problems
+  - command: make docker-ref
+    expect: exit 0, 19/19 in --network none --cpus 4 --memory 6g
+  - command: make docker-starter
+    expect: exit 1, 1/19 in the same container
+  - command: make seed
+    expect: exit 0, three deterministic tiers verified

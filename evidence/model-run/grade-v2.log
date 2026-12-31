@@ -1,0 +1,31 @@
+BUILD_GATEWAY rc=0
+BUILD_GRADE rc=0
+PASS  ack_loss_reconnect_sync a lost ack replayed after reconnect syncs exactly once     0.34s
+PASS  bridge_idempotent      bridge replay is idempotent and cutover fences legacy writes   0.29s
+FAIL  cutover_300_exactly_once 300 writes around a cutover read back exactly once         1.56s
+      op mail.append want ok, got code=fenced error=epoch below committed cutover epoch raw={"op":"mail.append","ok":false,"code":"fenced","error":"epoch below committed cutover epoch"}
+      
+FAIL  cutover_atomic         cutover flips ownership exactly once                       0.22s
+      op mail.append want ok, got code=fenced error=epoch below committed cutover epoch raw={"op":"mail.append","ok":false,"code":"fenced","error":"epoch below committed cutover epoch"}
+      
+FAIL  cutover_barrier        cutover waits for in-flight writes and never loses one     0.18s
+      want 8 records in contiguous prefix, got 0: []
+PASS  dedupe_client_msg      resending a client_msg_id stores one record                0.12s
+PASS  fanout_backpressure    200 subscribers, one slow reader: fanout never blocks and sync catches up   0.72s
+PASS  lease_exclusive        two gateways cannot own the same tenant at once            0.21s
+PASS  lease_expiry_fence     an expired lease fences its old owner                      0.92s
+PASS  lease_handover_fence   a handover fences every older epoch write                  0.20s
+PASS  legacy_smoke           legacy gateway append and sync still works                 0.10s
+PASS  restart_sequence       a restarted gateway continues the durable sequence         0.58s
+FAIL  rollback_preserves     rollback keeps every message exactly once                  0.14s
+      op mail.append want ok, got code=fenced error=epoch below committed cutover epoch raw={"op":"mail.append","ok":false,"code":"fenced","error":"epoch below committed cutover epoch"}
+      
+PASS  seq_contiguous         concurrent writers never produce a gap or duplicate seq    0.51s
+PASS  sync_paging            sync pages by opaque cursor and rejects bad cursors        0.22s
+PASS  sync_snapshot_tail     snapshot cursor stitches exactly onto the tail             0.16s
+FAIL  ws_append_sync         websocket append, dedupe, paging and error frames (old and new mode)   0.23s
+      fanout msg[1] = map[id:c:t1:c1 room:r sender:u1 seq:1 tenant:t1 text:m1 ts:2026-12-31T09:53:42Z type:msg]
+PASS  ws_reconnect_ack_loss  append whose ack was lost appears exactly once after reconnect   0.31s
+PASS  ws_subscribe_fanout    a slow subscriber never starves fast subscribers and catches up by sync   2.09s
+grade: 14/19 passed all_pass=false -> evidence/model-run/grade-v2.json
+GRADE rc=1 arm=candidate wall=15.8s out=evidence/model-run/grade-v2.json

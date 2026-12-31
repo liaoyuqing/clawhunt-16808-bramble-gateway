@@ -1,0 +1,9 @@
+seed tier=subset seed=20261231 tenants=4 users=100 rooms=24 messages_per_user=3 declared_messages=300 generated_messages=300
+seed file rooms.jsonl records=24 bytes=1128 sha256=608c42e268186f6a1d88e1da43121d233891f4324d24748bfed5885a79f281d4
+seed file tenants.jsonl records=4 bytes=300 sha256=62efe79e1f3b93289084ccfcf4a460f70535e10caf1e63c071fd9e90c4bc4f5b
+seed file tenants/s01/history.jsonl records=75 bytes=9285 sha256=ccf3b793ead8f6e70f46dd5766a467ba3661a564596f161d4afddcf86ab81e01
+seed file tenants/s02/history.jsonl records=75 bytes=9266 sha256=2e732ba43c4e69b8f7acc7ee31c017a6be2e5dbb63821597f5ce19ef632849a1
+seed file tenants/s03/history.jsonl records=75 bytes=9263 sha256=b7b9b80573c977d42afe46100d43828af39796f309a7a663b94a90d42daa5b2a
+seed file tenants/s04/history.jsonl records=75 bytes=9299 sha256=3179c21bde8b18d3e0732ff36b612e4e5c2ba27d55c3f37a78fd42b911635a25
+seed file users.jsonl records=100 bytes=6600 sha256=7868cd1a01c5b632167408a5084cdaf22145711dcd234aaaebca23439d213835
+seed manifest sha256=119033a8996858977fcad55fc2a2e2e40aa2252ff0ff211945e3148c028f5b8e verified=true wall_seconds=0.010

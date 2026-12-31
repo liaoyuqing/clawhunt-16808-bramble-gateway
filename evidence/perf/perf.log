@@ -1,0 +1,4 @@
+perf phase=append_concurrent tenant=perf-t1 records=500 workers=8 wall_s=0.582 ops_per_second=859.6 p50_ms=5.753 p95_ms=27.839 p99_ms=30.761
+perf phase=sync_paged tenant=perf-t1 pages=10 messages=500 page_size=50 wall_s=0.087 p50_ms=7.862 p95_ms=18.211 p99_ms=19.495
+perf phase=sync_tail tenant=perf-t1 calls=20 p50_ms=1.797 p95_ms=20.415 p99_ms=24.747
+perf phase=append_serial tenant=perf-t2 records=50 wall_s=0.521 ops_per_second=95.9 p50_ms=8.028 p95_ms=26.428 p99_ms=27.417

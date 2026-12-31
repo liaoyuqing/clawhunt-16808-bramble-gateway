@@ -77,12 +77,16 @@ def main():
         out_path = os.path.abspath(a.out) if a.out else os.path.join(ROOT, "evidence", "grade", a.arm + ".json")
         env["BRAMBLE_REPORT"] = out_path
         os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+        try:
+            shown_out = os.path.relpath(out_path, ROOT).replace(os.sep, "/")
+        except ValueError:
+            shown_out = os.path.basename(out_path)
         cmd = [gr_exe, "-bin", gw_exe, "-out", out_path]
         if a.only:
             cmd += ["-only", a.only]
         rc, out = run(cmd, cwd=build, env=env, timeout=420)
         print(out.rstrip())
-        print("GRADE rc=%d arm=%s wall=%.1fs out=%s" % (rc, a.arm, time.time() - started, out_path))
+        print("GRADE rc=%d arm=%s wall=%.1fs out=%s" % (rc, a.arm, time.time() - started, shown_out))
         if a.keep:
             print("BUILD_DIR=" + build)
         return rc

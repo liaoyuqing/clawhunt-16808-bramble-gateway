@@ -40,6 +40,7 @@ type StartOpts struct {
 	LeaseTTL   string
 	BridgeDown bool
 	WriteDelayMS int
+	FrameLog   string
 }
 
 func Start(o StartOpts) (*Instance, error) {
@@ -54,6 +55,27 @@ func Start(o StartOpts) (*Instance, error) {
 		"-bridge-dir", o.BridgeDir, "-legacy-dir", o.LegacyDir,
 		"-lease-ttl", o.LeaseTTL, "-addr", net.JoinHostPort(net.IPv4(127, 0, 0, 1).String(), "0"),
 		"-write-delay-ms", strconv.Itoa(o.WriteDelayMS),
+	}
+	frameLog := o.FrameLog
+	if frameLog == "" {
+		if dir, ok := os.LookupEnv("BRAMBLE_FRAMES_DIR"); ok && dir != "" {
+			scenario := os.Getenv("BRAMBLE_SCENARIO_ID")
+			if scenario == "" {
+				scenario = "_default"
+			}
+			sub := filepath.Join(dir, scenario)
+			if err := os.MkdirAll(sub, 0o755); err == nil {
+				frameLog = filepath.Join(sub, o.Name+".frames.jsonl")
+			}
+		}
+	}
+	if frameLog != "" {
+		if err := os.MkdirAll(filepath.Dir(frameLog), 0o755); err == nil {
+			// Each scenario run starts a fresh transcript for this instance;
+			// the gateway appends every frame it exchanges to the file.
+			_ = os.Remove(frameLog)
+			args = append(args, "-frame-log", frameLog)
+		}
 	}
 	if o.Mode == "" {
 		args[3] = "new"

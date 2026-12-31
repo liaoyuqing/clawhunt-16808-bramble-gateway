@@ -1,8 +1,8 @@
 diff --git a/internal/store/store.go b/internal/store/store.go
-index 92ab6c9..c5d72de 100644
+index 844b178..7b29f89 100644
 --- a/internal/store/store.go
 +++ b/internal/store/store.go
-@@ -76,6 +76,7 @@ type tenant struct {
+@@ -94,6 +94,7 @@ type tenant struct {
  	inflight     int
  	inflightKeys map[string]bool
  	nextAlloc    int64
@@ -10,7 +10,7 @@ index 92ab6c9..c5d72de 100644
  	file         *os.File
  }
  
-@@ -202,7 +203,8 @@ func (s *Store) Append(tenantName, key, room, sender, text string, ts int64, epo
+@@ -226,7 +227,8 @@ func (s *Store) Append(tenantName, key, room, sender, text string, ts int64, epo
  	for t.inflightKeys[key] {
  		t.cond.Wait()
  	}

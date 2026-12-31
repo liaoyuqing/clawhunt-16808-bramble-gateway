@@ -1,0 +1,177 @@
+{
+  "generated_at": "2026-12-31T09:22:57Z",
+  "backends": {
+    "redis": {
+      "enabled_by": [
+        "BRAMBLE_LEASE_BACKEND=redis",
+        "BRAMBLE_REDIS_ADDR"
+      ],
+      "grade_rc": 0,
+      "passed": 6,
+      "total": 6,
+      "scenarios": [
+        "bridge_idempotent",
+        "cutover_atomic",
+        "lease_exclusive",
+        "lease_expiry_fence",
+        "lease_handover_fence",
+        "rollback_preserves"
+      ],
+      "lease_keys": 5,
+      "lease_ttl_samples": [
+        {
+          "key": "bramble:lease:a1814c889f91:t1",
+          "pttl_ms": "1188",
+          "value": "{\"epoch\":2,\"tenant\":\"t1\",\"expires_at_ms\":1798709005864,\"owner\":\"b\"}"
+        },
+        {
+          "key": "bramble:lease:cb89e29993b8:t1",
+          "pttl_ms": "8389",
+          "value": "{\"epoch\":3,\"tenant\":\"t1\",\"expires_at_ms\":1798709013634,\"owner\":\"old\"}"
+        },
+        {
+          "key": "bramble:lease:571bf5503d6b:t1",
+          "pttl_ms": "5742",
+          "value": "{\"epoch\":2,\"tenant\":\"t1\",\"expires_at_ms\":1798709011514,\"owner\":\"new\"}"
+        },
+        {
+          "key": "bramble:lease:80b22a87a682:t1",
+          "pttl_ms": "4637",
+          "value": "{\"epoch\":2,\"tenant\":\"t1\",\"expires_at_ms\":1798709011043,\"owner\":\"new\"}"
+        },
+        {
+          "key": "bramble:lease:d6163356bfcc:t1",
+          "pttl_ms": "1225",
+          "value": "{\"epoch\":2,\"tenant\":\"t1\",\"expires_at_ms\":1798709008219,\"owner\":\"b\"}"
+        }
+      ]
+    },
+    "postgres": {
+      "enabled_by": [
+        "BRAMBLE_STORE_BACKEND=postgres",
+        "BRAMBLE_PG_DSN"
+      ],
+      "grade_rc": 0,
+      "passed": 9,
+      "total": 9,
+      "scenarios": [
+        "bridge_idempotent",
+        "cutover_atomic",
+        "cutover_barrier",
+        "dedupe_client_msg",
+        "restart_sequence",
+        "rollback_preserves",
+        "seq_contiguous",
+        "sync_paging",
+        "sync_snapshot_tail"
+      ],
+      "tenants": [
+        {
+          "ns": "12e3d1c9cdc6",
+          "tenant": "t1",
+          "next_seq": 15,
+          "epoch": 2,
+          "cutover_epoch": 2,
+          "rows": 15
+        },
+        {
+          "ns": "2933caea481f",
+          "tenant": "t1",
+          "next_seq": 150,
+          "epoch": 0,
+          "cutover_epoch": 0,
+          "rows": 150
+        },
+        {
+          "ns": "5503be290646",
+          "tenant": "t1",
+          "next_seq": 9,
+          "epoch": 3,
+          "cutover_epoch": 3,
+          "rows": 9
+        },
+        {
+          "ns": "5784ce6ff6f4",
+          "tenant": "t1",
+          "next_seq": 5,
+          "epoch": 0,
+          "cutover_epoch": 0,
+          "rows": 5
+        },
+        {
+          "ns": "94a125d89111",
+          "tenant": "t1",
+          "next_seq": 9,
+          "epoch": 2,
+          "cutover_epoch": 2,
+          "rows": 9
+        },
+        {
+          "ns": "a61a2f28486d",
+          "tenant": "t1",
+          "next_seq": 3,
+          "epoch": 0,
+          "cutover_epoch": 0,
+          "rows": 3
+        },
+        {
+          "ns": "b0fabac01418",
+          "tenant": "t1",
+          "next_seq": 23,
+          "epoch": 0,
+          "cutover_epoch": 0,
+          "rows": 23
+        },
+        {
+          "ns": "d03ad8daa517",
+          "tenant": "t1",
+          "next_seq": 20,
+          "epoch": 2,
+          "cutover_epoch": 2,
+          "rows": 20
+        },
+        {
+          "ns": "e9cd134513d0",
+          "tenant": "t1",
+          "next_seq": 13,
+          "epoch": 0,
+          "cutover_epoch": 0,
+          "rows": 13
+        }
+      ]
+    },
+    "nats": {
+      "enabled_by": [
+        "BRAMBLE_EVENTS=nats",
+        "BRAMBLE_NATS_URL"
+      ],
+      "grade_rc": 0,
+      "passed": 3,
+      "total": 3,
+      "scenarios": [
+        "cutover_barrier",
+        "dedupe_client_msg",
+        "seq_contiguous"
+      ],
+      "stream": {
+        "monitor_rc": 0,
+        "messages": 162,
+        "stream": "BRAMBLE_EVENTS",
+        "stream_state": {
+          "messages": 162,
+          "bytes": 34806,
+          "first_seq": 1,
+          "first_ts": "2026-12-31T09:23:38.656355881Z",
+          "last_seq": 162,
+          "last_ts": "2026-12-31T09:23:39.383803919Z",
+          "num_subjects": 1,
+          "consumer_count": 0
+        },
+        "raw_ok": true
+      }
+    }
+  },
+  "scenarios": {},
+  "all_pass": true,
+  "wall_seconds": 41.9
+}

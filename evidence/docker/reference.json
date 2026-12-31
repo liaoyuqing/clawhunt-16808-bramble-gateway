@@ -1,0 +1,123 @@
+{
+  "generated_at": "2026-12-31T09:47:18Z",
+  "bin": "gateway",
+  "scenarios": [
+    {
+      "id": "ack_loss_reconnect_sync",
+      "title": "a lost ack replayed after reconnect syncs exactly once",
+      "pass": true,
+      "duration_seconds": 0.09279366
+    },
+    {
+      "id": "bridge_idempotent",
+      "title": "bridge replay is idempotent and cutover fences legacy writes",
+      "pass": true,
+      "duration_seconds": 0.115918875
+    },
+    {
+      "id": "cutover_300_exactly_once",
+      "title": "300 writes around a cutover read back exactly once",
+      "pass": true,
+      "duration_seconds": 1.831180114
+    },
+    {
+      "id": "cutover_atomic",
+      "title": "cutover flips ownership exactly once",
+      "pass": true,
+      "duration_seconds": 0.087142617
+    },
+    {
+      "id": "cutover_barrier",
+      "title": "cutover waits for in-flight writes and never loses one",
+      "pass": true,
+      "duration_seconds": 0.549955788
+    },
+    {
+      "id": "dedupe_client_msg",
+      "title": "resending a client_msg_id stores one record",
+      "pass": true,
+      "duration_seconds": 0.046321994
+    },
+    {
+      "id": "fanout_backpressure",
+      "title": "200 subscribers, one slow reader: fanout never blocks and sync catches up",
+      "pass": true,
+      "duration_seconds": 0.835137568
+    },
+    {
+      "id": "lease_exclusive",
+      "title": "two gateways cannot own the same tenant at once",
+      "pass": true,
+      "duration_seconds": 0.066152366
+    },
+    {
+      "id": "lease_expiry_fence",
+      "title": "an expired lease fences its old owner",
+      "pass": true,
+      "duration_seconds": 0.769959505
+    },
+    {
+      "id": "lease_handover_fence",
+      "title": "a handover fences every older epoch write",
+      "pass": true,
+      "duration_seconds": 0.068332159
+    },
+    {
+      "id": "legacy_smoke",
+      "title": "legacy gateway append and sync still works",
+      "pass": true,
+      "duration_seconds": 0.034340608
+    },
+    {
+      "id": "restart_sequence",
+      "title": "a restarted gateway continues the durable sequence",
+      "pass": true,
+      "duration_seconds": 0.471153552
+    },
+    {
+      "id": "rollback_preserves",
+      "title": "rollback keeps every message exactly once",
+      "pass": true,
+      "duration_seconds": 0.082112785
+    },
+    {
+      "id": "seq_contiguous",
+      "title": "concurrent writers never produce a gap or duplicate seq",
+      "pass": true,
+      "duration_seconds": 0.097796381
+    },
+    {
+      "id": "sync_paging",
+      "title": "sync pages by opaque cursor and rejects bad cursors",
+      "pass": true,
+      "duration_seconds": 0.054510191
+    },
+    {
+      "id": "sync_snapshot_tail",
+      "title": "snapshot cursor stitches exactly onto the tail",
+      "pass": true,
+      "duration_seconds": 0.043181637
+    },
+    {
+      "id": "ws_append_sync",
+      "title": "websocket append, dedupe, paging and error frames (old and new mode)",
+      "pass": true,
+      "duration_seconds": 0.082190014
+    },
+    {
+      "id": "ws_reconnect_ack_loss",
+      "title": "append whose ack was lost appears exactly once after reconnect",
+      "pass": true,
+      "duration_seconds": 0.246090283
+    },
+    {
+      "id": "ws_subscribe_fanout",
+      "title": "a slow subscriber never starves fast subscribers and catches up by sync",
+      "pass": true,
+      "duration_seconds": 1.800339024
+    }
+  ],
+  "passed": 19,
+  "total": 19,
+  "all_pass": true
+}

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T07:40:35Z",
+  "generated_at": "2026-12-31T09:44:08Z",
   "all_caught": true,
   "mutants": [
     {
@@ -10,6 +10,7 @@
       "grade": "evidence/mutants/S1.json",
       "caught": true,
       "failed_scenarios": [
+        "ack_loss_reconnect_sync",
         "lease_expiry_fence",
         "lease_handover_fence",
         "restart_sequence"
@@ -24,11 +25,17 @@
       "grade": "evidence/mutants/S2.json",
       "caught": true,
       "failed_scenarios": [
+        "ack_loss_reconnect_sync",
         "bridge_idempotent",
+        "cutover_300_exactly_once",
         "cutover_atomic",
+        "fanout_backpressure",
         "seq_contiguous",
         "sync_paging",
-        "sync_snapshot_tail"
+        "sync_snapshot_tail",
+        "ws_append_sync",
+        "ws_reconnect_ack_loss",
+        "ws_subscribe_fanout"
       ],
       "grade_rc": 1
     },
@@ -40,6 +47,8 @@
       "grade": "evidence/mutants/S3.json",
       "caught": true,
       "failed_scenarios": [
+        "ack_loss_reconnect_sync",
+        "cutover_300_exactly_once",
         "cutover_atomic",
         "cutover_barrier",
         "dedupe_client_msg",
@@ -60,6 +69,7 @@
       "grade": "evidence/mutants/S4.json",
       "caught": true,
       "failed_scenarios": [
+        "cutover_300_exactly_once",
         "cutover_barrier"
       ],
       "grade_rc": 1

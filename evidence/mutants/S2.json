@@ -1,92 +1,134 @@
 {
-  "generated_at": "2026-12-31T07:40:01Z",
+  "generated_at": "2026-12-31T09:43:01Z",
   "bin": "gateway.exe",
   "scenarios": [
+    {
+      "id": "ack_loss_reconnect_sync",
+      "title": "a lost ack replayed after reconnect syncs exactly once",
+      "pass": false,
+      "duration_seconds": 0.3184217,
+      "detail": "resume from c1.3: len=5 has_more=false want 4 records"
+    },
     {
       "id": "bridge_idempotent",
       "title": "bridge replay is idempotent and cutover fences legacy writes",
       "pass": false,
-      "duration_seconds": 0.3893612,
+      "duration_seconds": 0.3274185,
       "detail": "want 20 records in contiguous prefix, got 22: [1 2 3 4 5 6 7 7 8 9 10 11 12 13 14 14 15 16 17 18 19 20]"
+    },
+    {
+      "id": "cutover_300_exactly_once",
+      "title": "300 writes around a cutover read back exactly once",
+      "pass": false,
+      "duration_seconds": 2.3606985,
+      "detail": "want 300 records in contiguous prefix, got 308: [1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 220 221 222 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255 256 257 258 259 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288 289 290 291 292 293 294 295 296 296 297 298 299 300]"
     },
     {
       "id": "cutover_atomic",
       "title": "cutover flips ownership exactly once",
       "pass": false,
-      "duration_seconds": 0.2901812,
+      "duration_seconds": 0.3133837,
       "detail": "want 15 records in contiguous prefix, got 18: [1 2 3 4 4 5 6 7 8 8 9 10 11 12 12 13 14 15]"
     },
     {
       "id": "cutover_barrier",
       "title": "cutover waits for in-flight writes and never loses one",
       "pass": true,
-      "duration_seconds": 0.6358102
+      "duration_seconds": 0.7394331
     },
     {
       "id": "dedupe_client_msg",
       "title": "resending a client_msg_id stores one record",
       "pass": true,
-      "duration_seconds": 0.1721273
+      "duration_seconds": 0.1597617
+    },
+    {
+      "id": "fanout_backpressure",
+      "title": "200 subscribers, one slow reader: fanout never blocks and sync catches up",
+      "pass": false,
+      "duration_seconds": 0.7683621,
+      "detail": "want 50 records in contiguous prefix, got 52: [1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50]"
     },
     {
       "id": "lease_exclusive",
       "title": "two gateways cannot own the same tenant at once",
       "pass": true,
-      "duration_seconds": 0.2444872
+      "duration_seconds": 0.3805416
     },
     {
       "id": "lease_expiry_fence",
       "title": "an expired lease fences its old owner",
       "pass": true,
-      "duration_seconds": 0.9446675
+      "duration_seconds": 1.0848065
     },
     {
       "id": "lease_handover_fence",
       "title": "a handover fences every older epoch write",
       "pass": true,
-      "duration_seconds": 0.1982226
+      "duration_seconds": 0.3654914
     },
     {
       "id": "legacy_smoke",
       "title": "legacy gateway append and sync still works",
       "pass": true,
-      "duration_seconds": 0.0998888
+      "duration_seconds": 0.2037973
     },
     {
       "id": "restart_sequence",
       "title": "a restarted gateway continues the durable sequence",
       "pass": true,
-      "duration_seconds": 0.5947682
+      "duration_seconds": 0.7264477
     },
     {
       "id": "rollback_preserves",
       "title": "rollback keeps every message exactly once",
       "pass": true,
-      "duration_seconds": 0.2022025
+      "duration_seconds": 0.2867437
     },
     {
       "id": "seq_contiguous",
       "title": "concurrent writers never produce a gap or duplicate seq",
       "pass": false,
-      "duration_seconds": 0.3233424,
+      "duration_seconds": 0.3022795,
       "detail": "want 150 records in contiguous prefix, got 157: [1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 140 141 142 143 144 145 146 147 148 149 150]"
     },
     {
       "id": "sync_paging",
       "title": "sync pages by opaque cursor and rejects bad cursors",
       "pass": false,
-      "duration_seconds": 0.152485,
+      "duration_seconds": 0.1586302,
       "detail": "want 23 records in contiguous prefix, got 26: [1 2 3 4 5 6 7 7 8 9 10 11 12 13 14 14 15 16 17 18 19 20 21 21 22 23]"
     },
     {
       "id": "sync_snapshot_tail",
       "title": "snapshot cursor stitches exactly onto the tail",
       "pass": false,
-      "duration_seconds": 0.1259517,
+      "duration_seconds": 0.147222,
       "detail": "tail from snapshot cursor: want 3, got 4"
+    },
+    {
+      "id": "ws_append_sync",
+      "title": "websocket append, dedupe, paging and error frames (old and new mode)",
+      "pass": false,
+      "duration_seconds": 0.2996753,
+      "detail": "page: want 3 messages, got 4 (map[cursor:c1.6 has_more:true messages:[map[id:c:t1:c3 k:msg room:r sender:u1 seq:3 text:m3 ts:1.798710190649e+12] map[id:c:t1:c4 k:msg room:r sender:u1 seq:4 text:m4 ts:1.79871019065e+12] map[id:c:t1:c5 k:msg room:r sender:u1 seq:5 text:m5 ts:1.798710190652e+12] map[id:c:t1:c6 k:msg room:r sender:u1 seq:6 text:m6 ts:1.798710190654e+12]] type:sync])"
+    },
+    {
+      "id": "ws_reconnect_ack_loss",
+      "title": "append whose ack was lost appears exactly once after reconnect",
+      "pass": false,
+      "duration_seconds": 0.3439251,
+      "detail": "page: want 1 messages, got 2 (map[cursor:c1.4 has_more:false messages:[map[id:c:t1:k3 k:msg room:r sender:u1 seq:3 text:k3 ts:1.798710190954e+12] map[id:c:t1:k4 k:msg room:r sender:u1 seq:4 text:four ts:1.798710190957e+12]] type:sync])"
+    },
+    {
+      "id": "ws_subscribe_fanout",
+      "title": "a slow subscriber never starves fast subscribers and catches up by sync",
+      "pass": false,
+      "duration_seconds": 1.9364148,
+      "detail": "want 90 records in contiguous prefix, got 91: [1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90]"
     }
   ],
   "passed": 8,
-  "total": 13,
+  "total": 19,
   "all_pass": false
 }
