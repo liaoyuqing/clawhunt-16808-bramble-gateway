@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T09:59:55Z",
+  "generated_at": "2026-12-31T10:01:26Z",
   "backends": {
     "redis": {
       "enabled_by": [
@@ -20,34 +20,34 @@
       "lease_keys": 6,
       "lease_ttl_samples": [
         {
-          "key": "bramble:lease:3330029d9bfb:t1",
-          "pttl_ms": "7453",
-          "value": "{\"epoch\":2,\"tenant\":\"t1\",\"expires_at_ms\":1798711227053,\"owner\":\"new\"}"
+          "key": "bramble:lease:cc21d37a765b:t1",
+          "pttl_ms": "8006",
+          "value": "{\"epoch\":2,\"tenant\":\"t1\",\"expires_at_ms\":1798711314362,\"owner\":\"new\"}"
         },
         {
-          "key": "bramble:lease:ce129babf7fd:t1",
-          "pttl_ms": "7150",
-          "value": "{\"epoch\":2,\"tenant\":\"t1\",\"expires_at_ms\":1798711227317,\"owner\":\"new\"}"
+          "key": "bramble:lease:cc0c6e41f862:t1",
+          "pttl_ms": "7315",
+          "value": "{\"epoch\":2,\"tenant\":\"t1\",\"expires_at_ms\":1798711314116,\"owner\":\"new\"}"
         },
         {
-          "key": "bramble:lease:f69a43d015d4:t1",
-          "pttl_ms": "8205",
-          "value": "{\"epoch\":3,\"tenant\":\"t1\",\"expires_at_ms\":1798711229026,\"owner\":\"old\"}"
+          "key": "bramble:lease:6c0b92ac9652:t1",
+          "pttl_ms": "1238",
+          "value": "{\"epoch\":2,\"tenant\":\"t1\",\"expires_at_ms\":1798711308527,\"owner\":\"b\"}"
         },
         {
-          "key": "bramble:lease:b3e299513c76:t1",
+          "key": "bramble:lease:f7238bdc91f5:t1",
           "pttl_ms": "-2",
           "value": ""
         },
         {
-          "key": "bramble:lease:2fc46f89337f:t1",
-          "pttl_ms": "-2",
-          "value": ""
+          "key": "bramble:lease:30757a035173:t1",
+          "pttl_ms": "7813",
+          "value": "{\"epoch\":3,\"tenant\":\"t1\",\"expires_at_ms\":1798711315939,\"owner\":\"old\"}"
         },
         {
-          "key": "bramble:lease:4cb73b6ba17a:t1",
-          "pttl_ms": "1501",
-          "value": "{\"epoch\":2,\"tenant\":\"t1\",\"expires_at_ms\":1798711223778,\"owner\":\"b\"}"
+          "key": "bramble:lease:9718adaaf4a8:t1",
+          "pttl_ms": "2163",
+          "value": "{\"epoch\":2,\"tenant\":\"t1\",\"expires_at_ms\":1798711310725,\"owner\":\"b\"}"
         }
       ]
     },
@@ -72,39 +72,7 @@
       ],
       "tenants": [
         {
-          "ns": "0f08f991fae0",
-          "tenant": "t1",
-          "next_seq": 15,
-          "epoch": 2,
-          "cutover_epoch": 2,
-          "rows": 15
-        },
-        {
-          "ns": "3d520a23d4d7",
-          "tenant": "t1",
-          "next_seq": 5,
-          "epoch": 0,
-          "cutover_epoch": 0,
-          "rows": 5
-        },
-        {
-          "ns": "462e1f92ebe2",
-          "tenant": "t1",
-          "next_seq": 13,
-          "epoch": 0,
-          "cutover_epoch": 0,
-          "rows": 13
-        },
-        {
-          "ns": "56af349d60c8",
-          "tenant": "t1",
-          "next_seq": 20,
-          "epoch": 2,
-          "cutover_epoch": 2,
-          "rows": 20
-        },
-        {
-          "ns": "570e80b796fa",
+          "ns": "31ceb7610071",
           "tenant": "t1",
           "next_seq": 23,
           "epoch": 0,
@@ -112,23 +80,15 @@
           "rows": 23
         },
         {
-          "ns": "73caea9f97b3",
+          "ns": "32fca228339f",
           "tenant": "t1",
-          "next_seq": 9,
+          "next_seq": 15,
           "epoch": 2,
           "cutover_epoch": 2,
-          "rows": 9
+          "rows": 15
         },
         {
-          "ns": "74576d5c53c7",
-          "tenant": "t1",
-          "next_seq": 9,
-          "epoch": 3,
-          "cutover_epoch": 3,
-          "rows": 9
-        },
-        {
-          "ns": "ac0cbd3dda5f",
+          "ns": "757166dcefe4",
           "tenant": "t1",
           "next_seq": 3,
           "epoch": 0,
@@ -136,7 +96,47 @@
           "rows": 3
         },
         {
-          "ns": "fc43c4f1cf2f",
+          "ns": "7b0293d82543",
+          "tenant": "t1",
+          "next_seq": 5,
+          "epoch": 0,
+          "cutover_epoch": 0,
+          "rows": 5
+        },
+        {
+          "ns": "8a944198087b",
+          "tenant": "t1",
+          "next_seq": 20,
+          "epoch": 2,
+          "cutover_epoch": 2,
+          "rows": 20
+        },
+        {
+          "ns": "9981adb1bc57",
+          "tenant": "t1",
+          "next_seq": 9,
+          "epoch": 2,
+          "cutover_epoch": 2,
+          "rows": 9
+        },
+        {
+          "ns": "b9d7ba934f10",
+          "tenant": "t1",
+          "next_seq": 13,
+          "epoch": 0,
+          "cutover_epoch": 0,
+          "rows": 13
+        },
+        {
+          "ns": "d04e3c376ecb",
+          "tenant": "t1",
+          "next_seq": 9,
+          "epoch": 3,
+          "cutover_epoch": 3,
+          "rows": 9
+        },
+        {
+          "ns": "ee02c3cfb18e",
           "tenant": "t1",
           "next_seq": 150,
           "epoch": 0,
@@ -166,9 +166,9 @@
           "messages": 162,
           "bytes": 34806,
           "first_seq": 1,
-          "first_ts": "2026-12-31T10:00:33.098078279Z",
+          "first_ts": "2026-12-31T10:01:58.412104958Z",
           "last_seq": 162,
-          "last_ts": "2026-12-31T10:00:33.781814398Z",
+          "last_ts": "2026-12-31T10:01:59.147700553Z",
           "num_subjects": 1,
           "consumer_count": 0
         },
@@ -178,5 +178,5 @@
   },
   "scenarios": {},
   "all_pass": true,
-  "wall_seconds": 38.8
+  "wall_seconds": 33.1
 }

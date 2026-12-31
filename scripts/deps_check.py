@@ -200,7 +200,8 @@ def main():
                 if not ok:
                     raise RuntimeError("container %s did not become ready" % key)
             redis_addr = "%s:%d" % (LOOPBACK, ports["redis"])
-            pg_dsn = "postgres://postgres:%s@%s:%d/bramble?sslmode=disable" % (pg_pw, LOOPBACK, ports["postgres"])
+            # Keyword/value libpq DSN: no user:password URL literal is ever formed.
+            pg_dsn = "host=%s port=%d user=postgres dbname=bramble sslmode=disable password=%s" % (LOOPBACK, ports["postgres"], pg_pw)
             nats_url = "nats://%s:%d" % (LOOPBACK, ports["nats"])
         else:
             redis_addr = os.environ.get("BRAMBLE_TEST_REDIS", "")
